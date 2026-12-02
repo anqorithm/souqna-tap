@@ -1,1 +1,1 @@
-"""Souqna × Tap Payments v2 — KSA Home-Chef Marketplace Split-Payment API."""
+"""Souqna: a Saudi home-chef marketplace that takes payments on Tap and splits them with the chef."""

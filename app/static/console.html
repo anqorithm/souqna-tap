@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Souqna · Orders</title>
+  <meta name="theme-color" content="#A3261F">
+  <link rel="icon" type="image/svg+xml" href="/static/brand/mark.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="/static/souqna.css">
+  <script src="/static/site.js"></script>
+</head>
+<body>
+  <div id="site-header" data-active="orders"></div>
+
+  <main class="wrap">
+    <div class="page-head">
+      <h1 data-t="title"></h1>
+      <p data-t="sub"></p>
+    </div>
+
+    <div class="table-wrap">
+      <table class="orders">
+        <thead>
+          <tr>
+            <th data-t="cOrder"></th>
+            <th data-t="cDish"></th>
+            <th data-t="cMethod"></th>
+            <th data-t="cStatus"></th>
+            <th class="end" data-t="cTotal"></th>
+            <th class="end" data-t="cChef"></th>
+            <th class="end" data-t="cSouqna"></th>
+            <th class="end" data-t="cTap"></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p class="empty" id="empty" hidden></p>
+    </div>
+
+    <section class="detail" id="detail" hidden>
+      <div>
+        <h2 id="dTitle"></h2>
+        <p class="r-id" id="dIds"></p>
+        <ol class="trail" id="dTrail"></ol>
+        <p class="note" id="dNote"></p>
+        <div class="actions">
+          <button class="btn" type="button" id="btnRefresh" data-t="refresh"></button>
+          <button class="btn" type="button" id="btnHook" data-t="sendHook"></button>
+        </div>
+      </div>
+      <aside>
+        <div class="receipt-shadow">
+          <div class="receipt">
+            <div class="r-head"><h2 data-t="split"></h2><span id="dStatus" class="status"></span></div>
+            <div id="dSplit"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section id="logSection" hidden>
+      <div class="log">
+        <div class="log-tabs" role="tablist" id="logTabs"></div>
+        <pre id="logBody" tabindex="0"></pre>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+
+  <script>
+    const STR = {
+      en: {
+        docTitle: "Souqna · Orders",
+        title: "Orders",
+        sub: "Every order placed on Souqna, how its payment was split, and what Tap returned for it.",
+        cOrder: "Order", cDish: "Dish", cMethod: "Method", cStatus: "Status",
+        cTotal: "Total", cChef: "Chef", cSouqna: "Souqna", cTap: "Tap fee",
+        empty: "No orders yet. Place one from the menu and it will show up here.",
+        split: "Payment split",
+        refresh: "Refresh from Tap",
+        sendHook: "Send a signed test webhook",
+        tr1: "Charge created on Tap",
+        tr2: "Customer paid",
+        tr3: "Confirmed with Tap's API",
+        tr4: "Webhook received and signature valid",
+        tr4Wait: "Waiting for Tap's webhook",
+        tr4d: "hashstring header matches our HMAC-SHA256 of the charge",
+        tr4WaitD: "Tap posts it to /api/v1/webhooks/tap after payment.",
+        splitLive: "Split applied by Tap: {amt} goes to destination {dest}. Souqna keeps the rest, and Tap takes its fee from that remainder.",
+        splitFallback: "Split not applied by Tap. It answered {code} ({msg}) to the destination, so the charge ran for the full amount and the split exists in Souqna's ledger only.",
+        tabRequest: "Request to Tap", tabReply: "Tap's reply", tabCharge: "Charge now", tabHook: "Webhook",
+        noHook: "No webhook received yet.",
+        paid: "Paid", wait: "Awaiting payment", fail: "Not completed",
+      },
+      ar: {
+        docTitle: "سوقنا · الطلبات",
+        title: "الطلبات",
+        sub: "كل طلب في سوقنا، وكيف قُسم مبلغه، وما الذي رد به Tap.",
+        cOrder: "الطلب", cDish: "الطبق", cMethod: "الدفع", cStatus: "الحالة",
+        cTotal: "الإجمالي", cChef: "الشيف", cSouqna: "سوقنا", cTap: "رسوم Tap",
+        empty: "لا توجد طلبات بعد. اطلب من القائمة وسيظهر طلبك هنا.",
+        split: "تقسيم المبلغ",
+        refresh: "تحديث من Tap",
+        sendHook: "أرسل إشعار اختبار موقعا",
+        tr1: "أنشئت العملية على Tap",
+        tr2: "دفع العميل",
+        tr3: "تم التأكد من واجهة Tap",
+        tr4: "وصل الإشعار وتوقيعه صحيح",
+        tr4Wait: "بانتظار إشعار Tap",
+        tr4d: "قيمة hashstring تطابق توقيع HMAC-SHA256 الذي حسبناه",
+        tr4WaitD: "يرسله Tap إلى ‎/api/v1/webhooks/tap بعد الدفع.",
+        splitLive: "طبق Tap التقسيم: يذهب {amt} إلى الوجهة {dest}، ويبقى الباقي لسوقنا ومنه تخصم رسوم Tap.",
+        splitFallback: "لم يطبق Tap التقسيم. رد على الوجهة بالرمز {code} ({msg})، فنفذت العملية بكامل المبلغ والتقسيم مسجل لدى سوقنا فقط.",
+        tabRequest: "الطلب إلى Tap", tabReply: "رد Tap", tabCharge: "العملية الآن", tabHook: "الإشعار",
+        noHook: "لم يصل أي إشعار بعد.",
+        paid: "مدفوع", wait: "بانتظار الدفع", fail: "لم يكتمل",
+      },
+    };
+
+    const { esc, num, money, pick, api, splitRows, fmt } = Souqna;
+    const $ = (id) => document.getElementById(id);
+    const t = (key, vars = {}) => (STR[Souqna.lang][key] ?? key).replace(/\{(\w+)\}/g, (m, k) => vars[k] ?? m);
+    const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const FAILED = ["FAILED", "DECLINED", "CANCELLED", "ABANDONED", "RESTRICTED", "VOID", "TIMEDOUT", "UNKNOWN"];
+    const kindOf = (o) => (o.paid ? "ok" : FAILED.includes(o.status) ? "bad" : "wait");
+    const kindWord = { ok: "paid", wait: "wait", bad: "fail" };
+
+    const state = { orders: [], selected: new URLSearchParams(location.search).get("order"), tab: "request" };
+
+    function applyText() {
+      document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t); });
+      document.title = t("docTitle");
+    }
+
+    function renderRows() {
+      $("empty").hidden = state.orders.length > 0;
+      $("empty").textContent = t("empty");
+      $("rows").innerHTML = state.orders.map((o) => {
+        const s = o.reconciled_split || o.split;
+        const k = kindOf(o);
+        const when = new Date(o.created_at).toLocaleString(Souqna.lang === "ar" ? "ar-SA-u-nu-latn-ca-gregory" : "en-GB", { dateStyle: "medium", timeStyle: "short" });
+        return `<tr data-id="${esc(o.id)}" aria-selected="${o.id === state.selected}" tabindex="0">
+          <td>${num(o.id)}<small>${esc(when)}</small></td>
+          <td>${num(o.quantity)} × ${esc(pick(o.dish, "name"))}<small>${esc(pick(o.dish.chef, "name"))}</small></td>
+          <td>${esc(s.payment_method_label)}</td>
+          <td><span class="status ${k}">${t(kindWord[k])}</span></td>
+          <td class="end">${money(s.total_sar)}</td>
+          <td class="end">${num(fmt(s.chef_net_sar))}</td>
+          <td class="end">${num(fmt(s.souqna_commission_sar))}</td>
+          <td class="end">${num(fmt(s.tap_fee_total_sar))}</td>
+        </tr>`;
+      }).join("");
+    }
+
+    function renderDetail() {
+      const o = state.orders.find((x) => x.id === state.selected);
+      $("detail").hidden = $("logSection").hidden = !o;
+      if (!o) return;
+      const s = o.reconciled_split || o.split;
+      const k = kindOf(o);
+      $("dTitle").textContent = `${o.quantity} × ${pick(o.dish, "name")}`;
+      $("dIds").innerHTML = `${num(o.id)} · ${num(o.charge_id)}`;
+      $("dStatus").className = `status ${k}`;
+      $("dStatus").textContent = t(kindWord[k]);
+      $("dSplit").innerHTML = splitRows(s, o.dish.chef) +
+        `<div class="r-total"><span>${t("cTotal")}</span><span class="amt">${money(s.total_sar)}</span></div>`;
+
+      const step = (cls, title, detail) => `<li class="${cls}"><span class="dot">${CHECK}</span><div><b>${title}</b><span class="detail-line">${detail}</span></div></li>`;
+      const via = o.latest_tap_charge?.source?.payment_method || o.latest_tap_charge?.card?.brand;
+      $("dTrail").innerHTML =
+        step("done", t("tr1"), `<code>POST /v2/charges → ${esc(o.charge_id)}</code>`) +
+        step(k === "ok" ? "done" : k === "bad" ? "fail" : "wait", t("tr2"), `<code>${esc(o.status)}${via ? " · " + esc(via) : ""}</code>`) +
+        step("done", t("tr3"), `<code>GET /v2/charges/${esc(o.charge_id)}</code>`) +
+        (o.webhook?.verified ? step("done", t("tr4"), t("tr4d")) : step("wait", t("tr4Wait"), t("tr4WaitD")));
+
+      const err = o.destination_attempt?.response_body?.errors?.[0] || {};
+      $("dNote").innerHTML = o.split_mode === "live_destinations"
+        ? t("splitLive", { amt: money(s.chef_net_sar), dest: num(o.destination_id) })
+        : t("splitFallback", { code: num(err.code || "1172"), msg: esc(err.description || "Destination id is invalid") });
+      $("btnHook").hidden = !!o.webhook?.verified;
+      renderLog(o);
+    }
+
+    function highlight(value) {
+      return JSON.stringify(value, null, 2).replace(
+        /("(?:\\.|[^"\\])*")(\s*:)?|\b(true|false|null)\b|(-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?)/g,
+        (m, str, colon, lit, n) =>
+          str ? `<span class="${colon ? "k" : "s"}">${esc(str)}</span>${colon || ""}`
+            : lit ? `<span class="l">${lit}</span>` : `<span class="n">${n}</span>`);
+    }
+
+    function renderLog(o) {
+      const tabs = {
+        request: o.destination_attempt?.request_payload,
+        reply: { http_status: o.destination_attempt?.http_status, body: o.destination_attempt?.response_body },
+        charge: o.latest_tap_charge,
+        hook: o.webhook?.received ? o.webhook : { note: t("noHook") },
+      };
+      $("logTabs").innerHTML = Object.keys(tabs).map((k) =>
+        `<button type="button" role="tab" data-tab="${k}" aria-selected="${k === state.tab}">${t("tab" + k[0].toUpperCase() + k.slice(1))}</button>`).join("");
+      $("logBody").innerHTML = highlight(tabs[state.tab] ?? null);
+    }
+
+    function select(id) {
+      state.selected = id;
+      history.replaceState(null, "", `/console?order=${encodeURIComponent(id)}`);
+      renderRows();
+      renderDetail();
+      $("detail").scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function reloadOne(path, options) {
+      const btns = [$("btnRefresh"), $("btnHook")];
+      btns.forEach((b) => (b.disabled = true));
+      try {
+        const { order } = await api(path, options);
+        state.orders = state.orders.map((o) => (o.id === order.id ? order : o));
+        renderRows();
+        renderDetail();
+      } finally {
+        btns.forEach((b) => (b.disabled = false));
+      }
+    }
+
+    $("rows").addEventListener("click", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr) select(tr.dataset.id); });
+    $("rows").addEventListener("keydown", (e) => { const tr = e.target.closest("tr[data-id]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(tr.dataset.id); } });
+    $("logTabs").addEventListener("click", (e) => { const tab = e.target.dataset.tab; if (tab) { state.tab = tab; renderDetail(); } });
+    $("btnRefresh").addEventListener("click", () => reloadOne(`/api/v1/orders/${encodeURIComponent(state.selected)}/verify`));
+    $("btnHook").addEventListener("click", () => reloadOne(`/api/v1/orders/${encodeURIComponent(state.selected)}/simulate-webhook`, { method: "POST" }));
+
+    document.addEventListener("souqna:lang", () => { applyText(); renderRows(); renderDetail(); });
+
+    (async function start() {
+      applyText();
+      state.orders = (await api("/api/v1/orders?limit=50")).orders;
+      if (!state.selected && state.orders[0]) state.selected = state.orders[0].id;
+      renderRows();
+      renderDetail();
+    })();
+  </script>
+</body>
+</html>

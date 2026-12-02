@@ -1,38 +1,73 @@
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from app.catalog import OrderCategory, PaymentMethodId
 
 
 class CustomerInput(BaseModel):
-    first_name: str = Field(default="Sara", examples=["Sara"])
-    last_name: str = Field(default="AlQahtani", examples=["AlQahtani"])
-    email: str = Field(default="sara.qahtani@souqna.sa", examples=["sara.qahtani@souqna.sa"])
-    country_code: str = Field(default="966", examples=["966"])
-    phone: str = Field(default="500000001", examples=["500000001"])
+    first_name: str = Field(default="Sara", description="Customer first name")
+    last_name: str = Field(default="AlQahtani", description="Customer last name")
+    email: str = Field(default="sara.qahtani@souqna.sa", description="Customer email")
+    country_code: str = Field(default="966", description="Dialing code without '+'")
+    phone: str = Field(default="500000001", description="Local mobile number")
 
 
 class SplitPreviewRequest(BaseModel):
-    dish_id: str = Field(default="dish_kabsa", description="Dish identifier from GET /api/v1/catalog")
-    quantity: int = Field(default=1, ge=1, le=20, description="Number of trays/orders")
-    payment_method: PaymentMethodId = Field(
-        default="mada",
-        description="Expected KSA payment rail used to calculate Tap's MDR + 15% VAT absorbed by the chef",
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"dish_id": "dish_kabsa", "quantity": 1, "payment_method": "mada"},
+                {"dish_id": "dish_majlis_catering", "quantity": 1, "payment_method": "visa_mc"},
+            ]
+        }
     )
+
+    dish_id: str = Field(default="dish_kabsa", description="Dish ID from GET /api/v1/catalog")
+    quantity: int = Field(default=1, ge=1, le=20, description="Order quantity")
+    payment_method: PaymentMethodId = Field(default="mada", description="Payment rail used for fee calculation")
 
 
 class CustomSplitMathRequest(BaseModel):
-    amount_sar: float = Field(default=200.00, gt=5.0, examples=[200.00], description="Gross order total in SAR")
-    category: OrderCategory = Field(default="regular", description="'regular' (15% commission) or 'catering' (20% commission)")
-    payment_method: PaymentMethodId = Field(default="mada", description="KSA payment method rail")
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {"amount_sar": 200.00, "category": "regular", "payment_method": "mada"},
+                {"amount_sar": 1250.00, "category": "catering", "payment_method": "visa_mc"},
+            ]
+        }
+    )
+
+    amount_sar: float = Field(default=200.00, gt=5.0, description="Order total in SAR")
+    category: OrderCategory = Field(default="regular", description="regular (15%) or catering (20%)")
+    payment_method: PaymentMethodId = Field(default="mada", description="Payment rail")
 
 
 class CheckoutRequest(BaseModel):
-    dish_id: str = Field(default="dish_kabsa", examples=["dish_kabsa"])
-    quantity: int = Field(default=1, ge=1, le=20, examples=[1])
-    payment_method: PaymentMethodId = Field(default="mada", examples=["mada"])
+    model_config = ConfigDict(
+        json_schema_extra={
+            "examples": [
+                {
+                    "dish_id": "dish_kabsa",
+                    "quantity": 1,
+                    "payment_method": "mada",
+                    "save_card_for_souqna_plus": False,
+                    "customer": {
+                        "first_name": "Sara",
+                        "last_name": "AlQahtani",
+                        "email": "sara.qahtani@souqna.sa",
+                        "country_code": "966",
+                        "phone": "500000001",
+                    },
+                }
+            ]
+        }
+    )
+
+    dish_id: str = Field(default="dish_kabsa", description="Selected dish ID")
+    quantity: int = Field(default=1, ge=1, le=20, description="Quantity")
+    payment_method: PaymentMethodId = Field(default="mada", description="Selected payment rail")
     save_card_for_souqna_plus: bool = Field(
         default=False,
-        description="If true, sets save_card=true on the Tap CIT charge to vault a tokenized card (cus_, car_, payment_agreement.id) without storing PANs on Souqna.",
+        description="Pass save_card=true on Tap CIT charge to vault card token for Souqna Plus MIT renewals",
     )
     customer: CustomerInput = Field(default_factory=CustomerInput)
 
@@ -71,7 +106,7 @@ class CheckoutResponse(BaseModel):
     order_id: str
     charge_id: str
     split_mode: Literal["live_destinations", "sandbox_fallback_pending_marketplace_key"]
-    checkout_url: str = Field(description="Redirect customer here (https://checkout.tap.company/...) to complete payment")
+    checkout_url: str = Field(description="Tap hosted 3DS payment URL (https://checkout.tap.company/...)")
     split: SplitBreakdown
     order: dict[str, Any]
 

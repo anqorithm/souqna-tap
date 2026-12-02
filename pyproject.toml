@@ -1,7 +1,7 @@
 [project]
 name = "souqna-tap"
 version = "1.0.0"
-description = "Souqna (سوقنا) × Tap Payments v2 — KSA Home-Chef Marketplace Split-Payment API & Scoping Pack"
+description = "Souqna: a Saudi home-chef marketplace that takes payments on Tap and splits them with the chef"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
