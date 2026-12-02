@@ -143,7 +143,6 @@ code { font-size: 0.88em; }
 .site-footer a:not(.brand):hover { text-decoration: underline; text-decoration-color: var(--saffron); text-underline-offset: 4px; }
 
 .footer-pay { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 22px; }
-.footer-pay img { display: block; height: 30px; width: auto; padding: 4px 8px; background: #fff; border-radius: 6px; }
 .footer-pay .tap-logo { height: 38px; padding: 0; margin-inline-end: 8px; background: none; }
 
 .site-legal { padding-block: 16px; border-top: 1px solid #332C26; color: #A89E90; font-size: 13px; }
@@ -235,7 +234,7 @@ html[lang="ar"] .hero h1 { line-height: 1.4; }
 .btn-cta:hover { background: #F4BC45; }
 
 .hero-pay { display: flex; align-items: center; gap: 8px; }
-.hero-pay img { display: block; height: 32px; width: auto; padding: 5px 9px; background: #fff; border-radius: 7px; }
+
 
 .hero-plate { position: relative; width: min(400px, 34vw); aspect-ratio: 1; }
 .hero-plate img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; box-shadow: 0 30px 50px -20px rgba(0, 0, 0, 0.55); }
@@ -331,8 +330,14 @@ html[lang="ar"] .hero h1 { line-height: 1.4; }
 .method-text { display: grid; flex: 1; min-width: 0; }
 .method-text b { font-size: 16px; font-weight: 600; }
 .method-text small { color: var(--ink-3); font-size: 13.5px; }
-.method-logos { display: flex; align-items: center; gap: 6px; }
-.method-logos img { display: block; height: 30px; width: auto; }
+.method-logos { display: flex; align-items: center; justify-content: flex-end; gap: 6px; min-width: 116px; }
+/* Each logo sits in the same chip, so every row lines up whatever the logo's shape. */
+.method-logos img, .hero-pay img, .footer-pay img:not(.tap-logo) {
+  display: block; box-sizing: content-box;
+  width: 40px; height: 20px; padding: 6px 7px;
+  object-fit: contain;
+  background: #fff; border: 1px solid var(--line); border-radius: 6px;
+}
 
 .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .field label { display: block; margin-bottom: 6px; color: var(--ink-2); font-size: 14px; font-weight: 500; }
@@ -560,7 +565,8 @@ html[dir="rtl"] .orders tbody tr[aria-selected="true"] { box-shadow: inset -3px 
   .step-head h2 { font-size: 22px; }
   .menu-grid, .skeleton { grid-template-columns: minmax(0, 1fr); }
   .fields { grid-template-columns: minmax(0, 1fr); }
-  .method-logos img { height: 26px; }
+  .method-logos { min-width: 0; }
+  .method-logos img { width: 34px; height: 18px; padding: 5px 6px; }
   .receipt { padding-inline: 20px; }
   .how { margin-top: 72px; }
   .site-footer { margin-top: 72px; }
