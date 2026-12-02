@@ -170,7 +170,7 @@ def test_e2e_checkout_with_1172_fallback_verify_and_signed_webhook(tmp_path: Pat
 
     # 4. Docs & UI routes render 200
     assert client.get("/").status_code == 200
-    assert client.get("/scoping").status_code == 200
+    assert client.get("/scoping").status_code == 404  # the plan ships as a PDF, not a page
     assert client.get("/console").status_code == 200
     assert client.get("/scalar").status_code == 200
     assert client.get("/docs").status_code == 200
