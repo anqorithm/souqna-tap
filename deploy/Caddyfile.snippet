@@ -1,0 +1,6 @@
+# Append this block to /etc/caddy/Caddyfile on suhail (Public IP: 78.46.78.153)
+# once your DuckDNS domain points to 78.46.78.153, then run: sudo systemctl reload caddy
+
+souqna.duckdns.org {
+  reverse_proxy 127.0.0.1:8090
+}

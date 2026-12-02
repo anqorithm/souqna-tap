@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Souqna (سوقنا) × Tap Payments — Sandbox Split Checkout</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #121826;
+      --surface-2: #182032;
+      --border: #253047;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --emerald: #10b981;
+      --emerald-dim: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-dim: rgba(245, 158, 11, 0.14);
+      --blue: #38bdf8;
+      --blue-dim: rgba(56, 189, 248, 0.14);
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 0%, #132524 0%, var(--bg) 42%);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--emerald); text-decoration: none; }
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 15, 23, 0.86);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+    }
+    .brand-badge {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #041f16;
+      font-weight: 800;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .nav-links {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    .nav-btn:hover {
+      border-color: var(--emerald);
+      color: #fff;
+    }
+    .nav-btn.primary {
+      background: var(--emerald-dim);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: #34d399;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 24px 64px;
+    }
+    .hero {
+      margin-bottom: 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: -0.02em;
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 14.5px;
+      max-width: 720px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--emerald-dim);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+    .pill.warn { background: var(--amber-dim); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .pill.info { background: var(--blue-dim); color: #7dd3fc; border-color: rgba(56, 189, 248, 0.35); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 22px;
+      align-items: start;
+    }
+    @media (max-width: 920px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px 22px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 16.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .dishes {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .dishes { grid-template-columns: 1fr; }
+    }
+    .dish-card {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .dish-card:hover { border-color: #3b4c6e; }
+    .dish-card.active {
+      border-color: var(--emerald);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.1), var(--surface-2));
+      box-shadow: 0 0 0 1px var(--emerald);
+    }
+    .dish-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .dish-price {
+      font-weight: 800;
+      color: #34d399;
+      font-size: 15px;
+      white-space: nowrap;
+    }
+    .dish-ar {
+      font-size: 13px;
+      color: #cbd5e1;
+      margin-bottom: 8px;
+    }
+    .dish-meta {
+      font-size: 11.5px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      margin-top: 8px;
+    }
+    .controls-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 14px;
+    }
+    .customer-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .checkbox-row input { width: auto; margin: 0; }
+
+    /* Split Visualizer */
+    .split-bar {
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: #0b0f17;
+      margin: 12px 0 16px;
+      border: 1px solid var(--border);
+    }
+    .seg-chef { background: #10b981; }
+    .seg-souqna { background: #38bdf8; }
+    .seg-tap { background: #f59e0b; }
+
+    .split-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13.5px;
+    }
+    .split-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+    }
+    .split-row.highlight {
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      background: rgba(16, 185, 129, 0.09);
+    }
+    .dot {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      margin-right: 7px;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+    }
+    .pay-btn {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #031c14;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, opacity 0.15s ease;
+    }
+    .pay-btn:hover { opacity: 0.94; }
+    .pay-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .test-cards {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .tc-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      margin-bottom: 6px;
+      font-size: 12.5px;
+    }
+    .copy-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 11.5px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--emerald); color: #fff; }
+
+    /* Receipt Banner */
+    .receipt {
+      margin-bottom: 24px;
+      border: 1.5px solid rgba(16, 185, 129, 0.5);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), var(--surface));
+      border-radius: 14px;
+      padding: 20px 22px;
+      display: none;
+    }
+    .receipt.visible { display: block; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 13px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { border-color: var(--emerald); }
+    pre {
+      background: #080b11;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-height: 340px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge">سوقنا · SOUQNA</span>
+        <span>× Tap Payments Sandbox Studio</span>
+      </div>
+      <nav class="nav-links">
+        <a class="nav-btn primary" href="/scoping">Deliverable 1: Scoping Doc</a>
+        <a class="nav-btn" href="/scalar" target="_blank">Scalar API Portal</a>
+        <a class="nav-btn" href="/docs" target="_blank">Swagger OpenAPI (/docs)</a>
+        <a class="nav-btn" href="/api/v1/orders" target="_blank">Orders JSON</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Live Order Receipt & Webhook Inspector (shown automatically on redirect back from Tap) -->
+    <section id="receiptBox" class="receipt">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
+        <div>
+          <div style="font-size:12px; color:var(--muted); text-transform:uppercase; font-weight:700;">Tap Sandbox Return Receipt</div>
+          <h2 id="receiptTitle" style="margin:4px 0 0; font-size:20px;">Verifying payment with Tap...</h2>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <span id="chargeBadge" class="pill info">Status: ...</span>
+          <span id="webhookBadge" class="pill warn">Webhook: Pending</span>
+        </div>
+      </div>
+
+      <p id="fallbackNotice" style="font-size:13px; color:#cbd5e1; margin:0 0 14px;"></p>
+
+      <div id="receiptBreakdown" class="split-rows" style="margin-bottom:14px;"></div>
+
+      <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+        <button class="btn-secondary" onclick="refreshVerify()">Re-Verify GET /v2/charges/{id}</button>
+        <button class="btn-secondary" onclick="triggerSignedWebhook()">Dispatch Signed HMAC Webhook (POST /api/v1/webhooks/tap)</button>
+        <button class="btn-secondary" onclick="toggleWire()">Inspect Raw Tap v2 JSON Payloads</button>
+        <a class="btn-secondary" href="/">New Sandbox Order</a>
+      </div>
+
+      <div id="wireInspector" style="display:none; margin-top:12px;">
+        <label>1. Outbound POST /v2/charges Split Request (with destinations[]) &amp; Tap Response</label>
+        <pre id="wireDestPre"></pre>
+        <label style="margin-top:10px;">2. Latest Verified Tap Charge &amp; Webhook HMAC State</label>
+        <pre id="wireChargePre"></pre>
+      </div>
+    </section>
+
+    <div class="hero">
+      <div>
+        <h1>Home-Chef Split Checkout (KSA · SAR)</h1>
+        <p>
+          End-to-end FastAPI integration on <code>api.tap.company/v2</code>. Calculates integer-halala commissions (15% daily dishes · 20% catering), deducts Tap's gateway MDR + 15% VAT from the chef's share, and routes net funds via <code>destinations</code>.
+        </p>
+      </div>
+      <span class="pill">FastAPI + Tap Charges v2</span>
+    </div>
+
+    <div class="grid">
+      <!-- Left Column: Dish Selection & Customer Details -->
+      <div class="card">
+        <h2>
+          <span>1. Choose a Saudi Home-Chef Order</span>
+          <span style="font-size:12px; color:var(--muted); font-weight:500;">Single-Chef Cart MVP</span>
+        </h2>
+
+        <div id="dishGrid" class="dishes"></div>
+
+        <div class="controls-row">
+          <div>
+            <label for="qtyInput">Quantity</label>
+            <input id="qtyInput" type="number" min="1" max="20" value="1" onchange="updateSplitPreview()" />
+          </div>
+          <div>
+            <label for="railSelect">Payment Method (Sets KSA MDR Estimate)</label>
+            <select id="railSelect" onchange="updateSplitPreview()"></select>
+          </div>
+        </div>
+
+        <div class="customer-grid">
+          <div>
+            <label>Customer Name</label>
+            <input id="custFirst" value="Sara" placeholder="First name" />
+          </div>
+          <div>
+            <label>Last Name</label>
+            <input id="custLast" value="AlQahtani" placeholder="Last name" />
+          </div>
+          <div>
+            <label>Email</label>
+            <input id="custEmail" value="sara.qahtani@souqna.sa" />
+          </div>
+          <div>
+            <label>Saudi Mobile (+966)</label>
+            <input id="custPhone" value="500000001" />
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="saveCardCheck" />
+          <span>
+            <strong>Tokenize card via Tap Vault (<code>save_card: true</code>)</strong> — establishes a PCI-safe <code>payment_agreement</code> for 1-click reorders &amp; <em>Souqna Plus</em> renewals (zero PANs stored on Souqna).
+          </span>
+        </label>
+      </div>
+
+      <!-- Right Column: Live Halala Split Calculator & Pay Button -->
+      <div class="card">
+        <h2>
+          <span>2. Live Marketplace Split (SAR &amp; Halalas)</span>
+          <span id="commRateTag" class="pill info">15% Commission</span>
+        </h2>
+
+        <div class="split-bar">
+          <div id="barChef" class="seg-chef" style="width:82%"></div>
+          <div id="barSouqna" class="seg-souqna" style="width:15%"></div>
+          <div id="barTap" class="seg-tap" style="width:3%"></div>
+        </div>
+
+        <div class="split-rows">
+          <div class="split-row">
+            <span>Customer Pays (<code>amount</code>)</span>
+            <strong id="valTotal" class="mono">200.00 SAR</strong>
+          </div>
+          <div class="split-row highlight">
+            <span><span class="dot" style="background:#10b981"></span>Chef Net (<code>destinations[0].amount</code>)</span>
+            <strong id="valChef" class="mono" style="color:#34d399;">165.97 SAR</strong>
+          </div>
+          <div class="split-row">
+            <span><span class="dot" style="background:#38bdf8"></span>Souqna Net Commission (incl. ZATCA VAT)</span>
+            <strong id="valSouqna" class="mono" style="color:#7dd3fc;">30.00 SAR</strong>
+          </div>
+          <div class="split-row">
+            <span><span class="dot" style="background:#f59e0b"></span>Tap Gateway Fee + 15% VAT (from Chef)</span>
+            <strong id="valTapFee" class="mono" style="color:#fbbf24;">4.03 SAR</strong>
+          </div>
+          <div class="split-row" style="font-size:12px; color:var(--muted);">
+            <span>Master Wallet Gross Remainder → Less Tap Fee</span>
+            <span id="valProof" class="mono">34.03 − 4.03 = 30.00 SAR</span>
+          </div>
+          <div class="split-row" style="font-size:12px; color:var(--muted);">
+            <span>Chef Tap Destination ID</span>
+            <code id="valDestId" class="mono">dest_chef_noura_01</code>
+          </div>
+        </div>
+
+        <button id="payBtn" class="pay-btn" onclick="startCheckout()">
+          Pay on Tap Sandbox (checkout.tap.company) →
+        </button>
+
+        <div class="test-cards">
+          <label>Tap Sandbox Test Cards (Exp <code>01/39</code> · CVV <code>100</code>)</label>
+          <div id="testCardsList"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let catalog = null;
+    let selectedDishId = 'dish_kabsa';
+    let currentOrderId = null;
+
+    async function init() {
+      const res = await fetch('/api/v1/catalog');
+      catalog = await res.json();
+
+      const railSelect = document.getElementById('railSelect');
+      railSelect.innerHTML = catalog.payment_methods
+        .map(m => `<option value="${m.id}">${m.label}</option>`)
+        .join('');
+
+      renderDishes();
+      renderTestCards();
+      await updateSplitPreview();
+
+      const params = new URLSearchParams(window.location.search);
+      const orderId = params.get('order_id');
+      const tapId = params.get('tap_id');
+      if (orderId) {
+        currentOrderId = orderId;
+        document.getElementById('receiptBox').classList.add('visible');
+        await refreshVerify(tapId);
+      }
+    }
+
+    function renderDishes() {
+      const grid = document.getElementById('dishGrid');
+      grid.innerHTML = catalog.dishes.map(d => {
+        const isCatering = d.category === 'catering';
+        const active = d.id === selectedDishId ? 'active' : '';
+        return `
+          <div class="dish-card ${active}" onclick="selectDish('${d.id}')">
+            <div class="dish-top">
+              <strong>${d.name}</strong>
+              <span class="dish-price">${d.price_sar.toFixed(2)} SAR</span>
+            </div>
+            <div class="dish-ar">${d.name_ar}</div>
+            <span class="pill ${isCatering ? 'warn' : ''}" style="font-size:11px; padding:2px 8px;">
+              ${isCatering ? '20% Catering' : '15% Regular'} · ${d.serves}
+            </span>
+            <div class="dish-meta">
+              <div><strong>${d.chef.name}</strong> (${d.chef.kitchen})</div>
+              <div>KYC: ${d.chef.kyc_type}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTestCards() {
+      const list = document.getElementById('testCardsList');
+      list.innerHTML = catalog.test_cards.map(c => `
+        <div class="tc-item">
+          <div>
+            <strong>${c.scheme}</strong>
+            <span class="mono" style="margin-left:8px; color:#94a3b8;">${c.number}</span>
+          </div>
+          <button class="copy-btn" onclick="copyText('${c.number}', this)">Copy PAN</button>
+        </div>
+      `).join('');
+    }
+
+    function copyText(txt, btn) {
+      navigator.clipboard.writeText(txt);
+      const prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = prev; }, 1200);
+    }
+
+    async function selectDish(id) {
+      selectedDishId = id;
+      renderDishes();
+      await updateSplitPreview();
+    }
+
+    async function updateSplitPreview() {
+      const qty = Math.max(1, Number(document.getElementById('qtyInput').value || 1));
+      const paymentMethod = document.getElementById('railSelect').value;
+      const res = await fetch('/api/v1/split/preview', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dish_id: selectedDishId, quantity: qty, payment_method: paymentMethod })
+      });
+      const data = await res.json();
+      const s = data.split;
+
+      document.getElementById('commRateTag').textContent = `${Math.round(s.commission_rate * 100)}% ${s.category.toUpperCase()}`;
+      document.getElementById('valTotal').textContent = `${s.total_sar.toFixed(2)} SAR (${s.halalas.total} h)`;
+      document.getElementById('valChef').textContent = `${s.chef_net_sar.toFixed(2)} SAR (${s.halalas.chef_net} h)`;
+      document.getElementById('valSouqna').textContent = `${s.souqna_commission_sar.toFixed(2)} SAR (${s.halalas.souqna_commission} h)`;
+      document.getElementById('valTapFee').textContent = `${s.tap_fee_total_sar.toFixed(2)} SAR (${s.halalas.tap_fee_total} h)`;
+      document.getElementById('valProof').textContent =
+        `${s.master_wallet_gross_remainder_sar.toFixed(2)} − ${s.tap_fee_total_sar.toFixed(2)} = ${s.souqna_commission_sar.toFixed(2)} SAR`;
+      document.getElementById('valDestId').textContent =
+        catalog.configured_destination_id || data.dish.chef.destination_id;
+
+      const chefPct = (s.halalas.chef_net / s.halalas.total) * 100;
+      const souqnaPct = (s.halalas.souqna_commission / s.halalas.total) * 100;
+      const tapPct = 100 - chefPct - souqnaPct;
+      document.getElementById('barChef').style.width = `${chefPct}%`;
+      document.getElementById('barSouqna').style.width = `${souqnaPct}%`;
+      document.getElementById('barTap').style.width = `${tapPct}%`;
+    }
+
+    async function startCheckout() {
+      const btn = document.getElementById('payBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating Tap v2 Split Charge...';
+      try {
+        const qty = Math.max(1, Number(document.getElementById('qtyInput').value || 1));
+        const res = await fetch('/api/v1/orders/checkout', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            dish_id: selectedDishId,
+            quantity: qty,
+            payment_method: document.getElementById('railSelect').value,
+            save_card_for_souqna_plus: document.getElementById('saveCardCheck').checked,
+            customer: {
+              first_name: document.getElementById('custFirst').value,
+              last_name: document.getElementById('custLast').value,
+              email: document.getElementById('custEmail').value,
+              country_code: '966',
+              phone: document.getElementById('custPhone').value,
+            }
+          })
+        });
+        const body = await res.json();
+        if (!res.ok) {
+          alert('Checkout error: ' + JSON.stringify(body));
+          btn.disabled = false;
+          btn.textContent = 'Pay on Tap Sandbox (checkout.tap.company) →';
+          return;
+        }
+        window.location.href = body.checkout_url;
+      } catch (err) {
+        alert('Network error: ' + err.message);
+        btn.disabled = false;
+        btn.textContent = 'Pay on Tap Sandbox (checkout.tap.company) →';
+      }
+    }
+
+    async function refreshVerify(tapId) {
+      if (!currentOrderId) return;
+      const q = tapId ? `?tap_id=${encodeURIComponent(tapId)}` : '';
+      const res = await fetch(`/api/v1/orders/${encodeURIComponent(currentOrderId)}/verify${q}`);
+      const data = await res.json();
+      if (data.order) renderReceipt(data.order);
+    }
+
+    async function triggerSignedWebhook() {
+      if (!currentOrderId) return;
+      const res = await fetch(`/api/v1/orders/${encodeURIComponent(currentOrderId)}/simulate-webhook`, {
+        method: 'POST'
+      });
+      const data = await res.json();
+      if (data.order) renderReceipt(data.order);
+    }
+
+    function toggleWire() {
+      const el = document.getElementById('wireInspector');
+      el.style.display = el.style.display === 'none' ? 'block' : 'none';
+    }
+
+    function renderReceipt(order) {
+      const s = order.reconciled_split || order.split;
+      document.getElementById('receiptTitle').textContent =
+        `${order.quantity}× ${order.dish.name} — ${s.total_sar.toFixed(2)} SAR (${order.charge_id})`;
+
+      const chargeBadge = document.getElementById('chargeBadge');
+      chargeBadge.textContent = `Tap Charge: ${order.status}`;
+      chargeBadge.className = 'pill ' + (order.paid ? '' : 'warn');
+
+      const whBadge = document.getElementById('webhookBadge');
+      if (order.webhook && order.webhook.verified) {
+        whBadge.textContent = `Webhook HMAC: Verified (${order.webhook.status})`;
+        whBadge.className = 'pill';
+      } else {
+        whBadge.textContent = 'Webhook: Pending S2S / Click to Simulate';
+        whBadge.className = 'pill warn';
+      }
+
+      const notice = document.getElementById('fallbackNotice');
+      if (order.split_mode === 'sandbox_fallback_pending_marketplace_key') {
+        const err = ((order.destination_attempt?.response_body?.errors) || [{}])[0];
+        notice.innerHTML =
+          `<strong>Sandbox Marketplace Key Note:</strong> FastAPI sent <code>destinations[0] = { id: "${order.destination_id}", amount: ${s.chef_net_sar.toFixed(2)}, currency: "SAR" }</code> first. ` +
+          `Tap returned <code>${err.code || '1172'}: ${err.description || 'Destination id is invalid'}</code> (standard non-Marketplace test key), so the server preserved the exact wire proof below and completed live hosted checkout with split metadata attached.`;
+      } else {
+        notice.innerHTML = `<strong>Live Marketplace Split Active:</strong> Routed <code>${s.chef_net_sar.toFixed(2)} SAR</code> directly to <code>${order.destination_id}</code>.`;
+      }
+
+      document.getElementById('receiptBreakdown').innerHTML = `
+        <div class="split-row"><span>Customer Paid</span><strong class="mono">${s.total_sar.toFixed(2)} SAR</strong></div>
+        <div class="split-row highlight"><span>Chef Net Payout (<code>${order.destination_id}</code>)</span><strong class="mono" style="color:#34d399">${s.chef_net_sar.toFixed(2)} SAR</strong></div>
+        <div class="split-row"><span>Souqna Net Commission (${Math.round(s.commission_rate * 100)}%)</span><strong class="mono" style="color:#7dd3fc">${s.souqna_commission_sar.toFixed(2)} SAR</strong></div>
+        <div class="split-row"><span>Tap Gateway Fee + 15% VAT (Absorbed by Chef)</span><strong class="mono" style="color:#fbbf24">${s.tap_fee_total_sar.toFixed(2)} SAR</strong></div>
+      `;
+
+      document.getElementById('wireDestPre').textContent = JSON.stringify(order.destination_attempt, null, 2);
+      document.getElementById('wireChargePre').textContent = JSON.stringify(
+        { webhook: order.webhook, latest_tap_charge: order.latest_tap_charge },
+        null,
+        2
+      );
+    }
+
+    init();
+  </script>
+</body>
+</html>

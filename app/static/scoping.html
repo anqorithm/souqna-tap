@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Souqna × Tap Payments — Executive Scoping Document</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --bg: #f8fafc;
+      --emerald: #059669;
+      --emerald-bg: #ecfdf5;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --danger: #be123c;
+      --danger-bg: #fff1f2;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      line-height: 1.55;
+      font-size: 14.5px;
+    }
+    .bar {
+      background: #0f172a;
+      color: #fff;
+      padding: 11px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      font-size: 13px;
+    }
+    .bar a, .bar button {
+      color: #fff;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 6px 12px;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 12.5px;
+    }
+    .sheet {
+      max-width: 940px;
+      margin: 28px auto 60px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 42px 46px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.04);
+    }
+    .hdr {
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 18px;
+      margin-bottom: 26px;
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--emerald);
+    }
+    h1 { margin: 4px 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+    h2 {
+      margin: 30px 0 10px;
+      font-size: 18.5px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    h3 { margin: 14px 0 6px; font-size: 15px; }
+    p { margin: 0 0 10px; }
+    ul, ol { margin: 0 0 12px; padding-left: 20px; }
+    li { margin-bottom: 5px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 12px 0 18px;
+      font-size: 13.5px;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 9px 11px;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f8fafc; font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: #334155; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } .sheet { padding: 22px; margin: 10px; } }
+    .box { border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; background: #fcfcfd; }
+    .alert {
+      border-left: 4px solid var(--emerald);
+      background: var(--emerald-bg);
+      padding: 11px 14px;
+      border-radius: 0 8px 8px 0;
+      margin: 10px 0;
+      font-size: 13.5px;
+    }
+    .alert.danger { border-left-color: var(--danger); background: var(--danger-bg); }
+    .alert.warn { border-left-color: var(--warn); background: var(--warn-bg); }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      background: #f1f5f9;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .b-ok { background: var(--emerald-bg); color: var(--emerald); }
+    .b-warn { background: var(--warn-bg); color: var(--warn); }
+    .b-no { background: var(--danger-bg); color: var(--danger); }
+    @media print {
+      body { background: #fff; font-size: 12px; }
+      .bar { display: none; }
+      .sheet { border: none; box-shadow: none; margin: 0; padding: 0; max-width: 100%; }
+      table, .box, .alert { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <span><strong>Deliverable 1:</strong> Souqna (سوقنا) × Tap Payments — Solution Scoping Plan</span>
+    <div style="display:flex; gap:8px;">
+      <a href="/">← Live Split Checkout</a>
+      <a href="/scalar">API Docs</a>
+      <button onclick="window.print()">Print / Save PDF</button>
+    </div>
+  </div>
+
+  <article class="sheet">
+    <header class="hdr">
+      <div>
+        <div class="kicker">Tap Payments · Scoping Expert Assignment</div>
+        <h1>Souqna (سوقنا) Payment Architecture &amp; 6-Week Plan</h1>
+        <p style="color:var(--muted); margin:0;">From Founder Discovery Call to Live KSA Split-Payment Execution (300 Home Chefs · SAR)</p>
+      </div>
+      <div class="box" style="font-size:12.5px; min-width:225px;">
+        <div><strong>Prepared by:</strong> Abdullah Alqahtani</div>
+        <div><strong>Market:</strong> Saudi Arabia (SAR)</div>
+        <div><strong>Supply:</strong> ~300 Home Chefs &amp; Caterers</div>
+        <div><strong>Launch Target:</strong> 6 Weeks</div>
+      </div>
+    </header>
+
+    <h2>1. First Conversation: Founder Discovery Checklist</h2>
+    <p>Before quoting timelines or writing code, we align with Souqna's founder on five operational realities in a 30-minute scoping call:</p>
+    <div class="grid-2">
+      <div class="box">
+        <h3>1. Chef Legal Status (300 Chefs)</h3>
+        <ul>
+          <li>How many chefs hold a <strong>Commercial Registration (CR)</strong> vs a <strong>Saudi Freelance Certificate (وثيقة العمل الحر)</strong> vs neither today?</li>
+          <li>Do all chefs hold a Saudi IBAN matching their legal/freelance name?</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>2. Cart &amp; Commission Rules</h3>
+        <ul>
+          <li>Is checkout strictly <strong>one chef + one category per cart</strong> (like Jahez/HungerStation), or multi-chef baskets?</li>
+          <li>Who collects the delivery fee, and is the 15% / 20% commission inclusive of 15% ZATCA VAT?</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>3. Volumes, AOV &amp; Payment Mix</h3>
+        <ul>
+          <li>Expected AOV for daily meals (15%) vs advance catering (20%)?</li>
+          <li>Expected share of <code>mada</code> / <code>Apple Pay</code> vs <code>Credit Cards</code> vs <code>Tabby</code>? (Directly impacts chef net payout.)</li>
+        </ul>
+      </div>
+      <div class="box">
+        <h3>4. Refunds &amp; Souqna Plus</h3>
+        <ul>
+          <li>When an order is refunded after capture, who absorbs the non-refundable gateway fee (chef fault vs platform fault)?</li>
+          <li>What is <em>Souqna Plus</em>'s monthly price, trial rule, and retry policy if a saved <code>mada</code> card declines on renewal?</li>
+        </ul>
+      </div>
+    </div>
+
+    <h2>2. Restated Requirements &amp; Architectural Corrections</h2>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:26%">Founder Request</th>
+          <th style="width:20%">Verdict</th>
+          <th>Tap + KSA Solution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>"Save card numbers on our side for Souqna Plus"</strong></td>
+          <td><span class="badge b-no">Hard No (PCI Trap)</span></td>
+          <td>Storing raw PANs triggers <strong>PCI-DSS Level 1 / SAQ-D</strong> audits and SAMA scrutiny — impossible in 6 weeks. Instead, use <strong>Tap Tokenization</strong>: pass <code>save_card: true</code> + 3DS on initial CIT checkout; store only <code>cus_...</code>, <code>car_...</code>, and <code>payment_agreement.id</code>; bill renewals via <code>tok_...</code> + <code>customer_initiated: false</code> (MIT).</td>
+        </tr>
+        <tr>
+          <td><strong>"Chefs get their money the same day"</strong></td>
+          <td><span class="badge b-warn">Reset to T+n</span></td>
+          <td>Tap locks payouts until sub-merchant KYC is approved, and Saudi scheme clearing settles on business days (<code>mada</code> ~T+1/T+3, <code>Visa/MC</code> ~T+2/T+5), not midnight <code>T+0</code>. Also, Souqna must <strong>not</strong> self-disburse from its own bank (unlicensed SAMA aggregator risk). <strong>Fix:</strong> Show instant <em>"Confirmed Earnings"</em> in the Chef App on <code>CAPTURED</code> webhook + automated Tap bank payouts.</td>
+        </tr>
+        <tr>
+          <td><strong>"Some chefs are individuals with no CR"</strong></td>
+          <td><span class="badge b-ok">Solved via Freelance Doc</span></td>
+          <td>Individual Saudi home chefs (<code>الأسر المنتجة</code>) obtain the free government <strong>MHRSD Freelance Certificate (<code>وثيقة العمل الحر</code>)</strong> via Absher in minutes + matching IBAN, and onboard via <strong>Tap Lead &amp; Connect API</strong> (<code>POST /v2/lead</code> → <code>POST /v2/connect</code>).</td>
+        </tr>
+        <tr>
+          <td><strong>"15% / 20% commission &amp; Tap fees out of chef's share"</strong></td>
+          <td><span class="badge b-ok">Native Split Math</span></td>
+          <td>Tap deducts MDR (+15% VAT) from the <strong>Master (Souqna) wallet</strong> while crediting <code>destinations[0].amount</code> net to the chef. We compute in integer halalas: <code>chef_net = total − commission − tap_fee</code> so Souqna's master remainder covers Tap's fee and nets exact 15% / 20%. Customer picks payment method upfront (<code>src_mada</code> vs <code>src_card</code>) so exact MDR is known before creating the charge.</td>
+        </tr>
+        <tr>
+          <td><strong>"mada, Apple Pay, cards and Tabby"</strong></td>
+          <td><span class="badge b-ok">Single Tap API</span></td>
+          <td>All methods run in <code>SAR</code> via <code>POST /v2/charges</code>. Enable Apple Pay domain verification in Week 2; confirm whether <code>src_tabby.installement</code> supports <code>destinations</code> split directly in KSA (and restrict Tabby to catering orders &ge; 300 SAR due to ~6.5% BNPL MDR).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3. Halala Split Math Proof (<code>1 SAR = 100 halalas</code>)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Line Item (200.00 SAR Order)</th>
+          <th>Regular Dish (15%) · Paid via mada (1.75%)</th>
+          <th>Catering (20%) · Paid via Visa/MC (2.75% + 1 SAR)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Customer Pays (<code>amount</code>)</strong></td>
+          <td><code>200.00 SAR</code> (20,000 halalas)</td>
+          <td><code>200.00 SAR</code> (20,000 halalas)</td>
+        </tr>
+        <tr>
+          <td><strong>Souqna Target Net Commission</strong></td>
+          <td><code>30.00 SAR</code> (3,000 halalas · 15.00%)</td>
+          <td><code>40.00 SAR</code> (4,000 halalas · 20.00%)</td>
+        </tr>
+        <tr>
+          <td><strong>Tap Fee + 15% Fee VAT (Absorbed by Chef)</strong></td>
+          <td><code>3.50 + 0.53 = 4.03 SAR</code> (403 halalas)</td>
+          <td><code>6.50 + 0.98 = 7.48 SAR</code> (748 halalas)</td>
+        </tr>
+        <tr>
+          <td><strong>Chef Net (<code>destinations[0].amount</code>)</strong></td>
+          <td><strong><code>165.97 SAR</code></strong> (16,597 halalas)</td>
+          <td><strong><code>152.52 SAR</code></strong> (15,252 halalas)</td>
+        </tr>
+        <tr>
+          <td><strong>Souqna Master Wallet Reconciliation</strong></td>
+          <td>Retains <code>34.03</code> &minus; Tap takes <code>4.03</code> = <strong><code>30.00 SAR</code></strong></td>
+          <td>Retains <code>47.48</code> &minus; Tap takes <code>7.48</code> = <strong><code>40.00 SAR</code></strong></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>4. End-to-End Architecture</h2>
+    <div class="box" style="overflow-x:auto; margin-bottom:16px;">
+      <svg viewBox="0 0 880 250" width="100%" xmlns="http://www.w3.org/2000/svg">
+        <style>
+          .bx { fill:#0f172a; rx:8; }
+          .bt { fill:#fff; font-family:sans-serif; font-size:12px; font-weight:700; text-anchor:middle; }
+          .ln { stroke:#059669; stroke-width:1.8; fill:none; }
+          .tx { fill:#1e293b; font-family:sans-serif; font-size:11.5px; }
+        </style>
+        <defs>
+          <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0 1 L10 5 L0 9z" fill="#059669"/>
+          </marker>
+        </defs>
+        <rect class="bx" x="20" y="20" width="140" height="36"/><text class="bt" x="90" y="43">Customer App/Web</text>
+        <rect class="bx" x="255" y="20" width="165" height="36"/><text class="bt" x="337" y="43">Souqna FastAPI</text>
+        <rect class="bx" x="520" y="20" width="165" height="36"/><text class="bt" x="602" y="43">Tap Charges v2 + 3DS</text>
+        <rect class="bx" x="740" y="20" width="120" height="36"/><text class="bt" x="800" y="43">Saudi IBANs</text>
+
+        <line class="ln" x1="90" y1="78" x2="330" y2="78" marker-end="url(#a)"/>
+        <text class="tx" x="105" y="72">1. Checkout (Dish + Payment Method)</text>
+
+        <line class="ln" x1="337" y1="108" x2="595" y2="108" marker-end="url(#a)"/>
+        <text class="tx" x="350" y="102">2. POST /v2/charges + destinations[chef_net]</text>
+
+        <line class="ln" x1="90" y1="140" x2="595" y2="140" marker-end="url(#a)"/>
+        <text class="tx" x="190" y="134">3. Hosted 3DS Payment (mada / Apple Pay / Card)</text>
+
+        <line class="ln" x1="602" y1="175" x2="345" y2="175" marker-end="url(#a)"/>
+        <text class="tx" x="355" y="169">4. POST /webhooks/tap (HMAC hashstring) + GET /v2/charges/{id}</text>
+
+        <line class="ln" x1="602" y1="215" x2="792" y2="215" marker-end="url(#a)"/>
+        <text class="tx" x="612" y="208">5. T+n Settlement: Chef Net &amp; Souqna Net</text>
+      </svg>
+    </div>
+
+    <h2>5. Actionable 6-Week Launch Plan</h2>
+    <div class="alert warn">
+      <strong>Critical Path:</strong> Engineering takes ~2 weeks; <strong>KYC-approving 300 chefs</strong> takes 4–5 weeks. Chef onboarding starts Day 1 in three waves alongside development.
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:12%">Week</th>
+          <th style="width:26%">Milestone</th>
+          <th>Souqna Actions vs. Tap Integration Team Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Week 1</strong></td>
+          <td><strong>Contract &amp; Keys</strong></td>
+          <td><strong>Tap:</strong> Issue Marketplace + Merchant API keys; confirm Freelance Doc KYC checklist, KSA <code>T+n</code> SLA, and Tabby split support.<br/><strong>Souqna:</strong> Segment 300 chefs (Wave 1: CR holders; Wave 2: Freelance Doc holders; Wave 3: need Absher Freelance Doc).</td>
+        </tr>
+        <tr>
+          <td><strong>Week 2</strong></td>
+          <td><strong>Core Split + Wave 1 KYC</strong></td>
+          <td><strong>Souqna Eng:</strong> Build FastAPI split engine, <code>POST /v2/charges</code>, HMAC webhook, and Tap Connect onboarding.<br/><strong>Souqna Ops + Tap:</strong> Send Arabic Tap Connect KYC links to first 100 chefs; submit Apple Pay domain verification.</td>
+        </tr>
+        <tr>
+          <td><strong>Week 3</strong></td>
+          <td><strong>Souqna Plus + Wave 2 KYC</strong></td>
+          <td><strong>Souqna Eng:</strong> Implement <code>save_card: true</code> CIT + <code>payment_agreement</code> MIT monthly billing &amp; SMS retry link; ZATCA commission e-invoicing.<br/><strong>Souqna Ops:</strong> Onboard next 120 chefs; assist remaining chefs with issuing <code>وثيقة العمل الحر</code>.</td>
+        </tr>
+        <tr>
+          <td><strong>Week 4</strong></td>
+          <td><strong>Refunds, Ledger &amp; Wave 3</strong></td>
+          <td><strong>Souqna Eng:</strong> Build Chef App "Confirmed Earnings" ledger, <code>POST /v2/refunds</code> matrix, and finance reconciliation export.<br/><strong>Tap Compliance:</strong> Clear Wave 3 &amp; resolve document re-uploads.</td>
+        </tr>
+        <tr>
+          <td><strong>Week 5</strong></td>
+          <td><strong>UAT &amp; Live Penny Tests</strong></td>
+          <td><strong>Joint:</strong> Full sandbox + live 5 SAR penny tests across <code>mada</code>, <code>Apple Pay</code>, <code>Visa/MC</code>, and MIT renewals through real Saudi IBAN settlement. Gate: &ge;85% active chefs KYC-approved.</td>
+        </tr>
+        <tr>
+          <td><strong>Week 6</strong></td>
+          <td><strong>Phased KSA Go-Live</strong></td>
+          <td><strong>Joint:</strong> 48h soft launch (top 50 KYC-green chefs) → verify first live bank payout batch → ramp to 100% KSA traffic (unverified chefs auto-hidden until KYC webhook turns green).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>6. Key Assumptions Noted</h2>
+    <ul>
+      <li><strong>Cart Scope:</strong> MVP enforces one chef + one commission tier (15% or 20%) per checkout to keep splits, delivery, and partial refunds unambiguous.</li>
+      <li><strong>Illustrative KSA MDRs:</strong> Split preview uses <code>mada = 1.75%</code>, <code>Visa/MC = 2.75% + 1 SAR</code> (+ 15% VAT on gateway fees); final rates plug in from Souqna's signed Tap schedule.</li>
+      <li><strong>Sandbox Marketplace Fallback:</strong> Standard Tap sandbox keys return <code>1172 (Destination id is invalid)</code> unless Marketplace keys are provisioned; our FastAPI server sends and logs the exact <code>destinations</code> payload first and automatically completes a live hosted <code>checkout.tap.company</code> fallback charge when <code>STRICT_DESTINATIONS=false</code>.</li>
+    </ul>
+  </article>
+</body>
+</html>

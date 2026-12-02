@@ -1,0 +1,12 @@
+services:
+  souqna-tap:
+    build: .
+    container_name: souqna-tap
+    restart: unless-stopped
+    ports:
+      - "8090:8090"
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./data:/app/data

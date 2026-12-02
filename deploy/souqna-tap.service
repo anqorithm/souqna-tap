@@ -1,0 +1,14 @@
+[Unit]
+Description=Souqna x Tap Payments FastAPI Service
+After=network.target
+
+[Service]
+Type=simple
+User=anqorithm
+WorkingDirectory=/home/anqorithm/anqorithm/souqna-tap
+ExecStart=/home/anqorithm/anqorithm/souqna-tap/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8090 --proxy-headers --forwarded-allow-ips=*
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
