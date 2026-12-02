@@ -1,31 +1,31 @@
-# 15-Minute Walkthrough & Founder Role-Play Battlecard
+# Founder questions for the walkthrough
 
-During the 15-minute review, Tap interviewers will step into the Souqna founder's shoes. Keep answers **empathetic, commercial, and crisp**.
+In the 15-minute session Tap will play Souqna's founder. These are the pushbacks I expect and how I'd answer them.
 
----
+## "Why can't we keep the card numbers ourselves? It makes renewals easy."
 
-### 1. *"Why can't we just encrypt and save customer card numbers in our own Postgres DB for Souqna Plus?"*
-- **Validate the goal:** You want zero-friction 1-click reorders and reliable monthly renewals without lock-in.
-- **Explain the trap:** The second a 16-digit PAN touches your server (even AES-encrypted), Souqna enters **PCI-DSS Level 1 / SAQ-D** scope — requiring QSA audits, HSM key management, quarterly scans, and SAMA sign-off. That blows past your 6-week launch and costs hundreds of thousands of SAR.
-- **Give the Tap solution:** With `save_card: true` on the first 3DS payment (CIT), Tap vaults the card and returns non-sensitive IDs (`cus_...`, `car_...`, `payment_agreement.id`). For monthly *Souqna Plus* renewals, FastAPI generates a 5-minute `tok_...` and runs a server-to-server MIT charge (`customer_initiated: false`). And if you ever switch gateways years later, PCI-Level-1 vaults support formal token/PAN migration without Souqna ever touching raw cards.
+I get it, you want Souqna Plus renewals to just work. The moment a card number touches Souqna's servers, even encrypted, Souqna falls under full PCI DSS: audits, key management, quarterly scans. That alone would blow the 6 weeks.
 
----
+Tap already does this for you. On the first payment we send `save_card: true`, Tap keeps the card and gives back a customer id, a card id and a payment agreement id. Each month Souqna makes a token from the saved card and charges it with `customer_initiated: false`. Renewals stay one click, and Souqna never holds a card number.
 
-### 2. *"I promised my chefs same-day payouts so they can buy tomorrow's ingredients!"*
-- **Validate the goal:** Home chefs run on tight daily cashflow — predictability is what wins their loyalty.
-- **Explain the two KSA guardrails:**
-  1. **KYC lock:** Tap routes split funds immediately, *but bank payouts stay locked until the chef passes KYC*.
-  2. **Clearing cycle (`T+n`):** Saudi card clearing (`mada` / `Visa` / `Mastercard`) settles on business-day cycles (`T+1`–`T+3`), not Friday at midnight. And Souqna must **not** collect funds centrally and wire chefs manually — under SAMA rules, acting as an unlicensed payment aggregator risks frozen corporate accounts.
-- **Give the win-win UX:** The instant our `POST /api/v1/webhooks/tap` endpoint verifies `CAPTURED`, the Chef App shows **instant "Confirmed Earnings"** so the chef cooks with 100% certainty, while Tap sweeps payouts automatically to their Saudi IBAN every business cycle.
+## "I promised my chefs their money the same day."
 
----
+Fair, home chefs live on daily cash flow. Two things stand in the way. A chef's payouts stay locked until Tap approves their KYC, and Tap pays out on a schedule (in Saudi Arabia about 3 working days for mada and 5 for cards), not the same day.
 
-### 3. *"Half of our 300 chefs are home cooks with no Commercial Registration (CR)!"*
-- **Validate the reality:** Requiring a Ministry of Commerce CR (`سجل تجاري`) would wipe out half your supply (`الأسر المنتجة`).
-- **Give the KSA fix:** Saudi home chefs can issue the free government **MHRSD Freelance Certificate (`وثيقة العمل الحر` — `freelance.sa`)** via Absher in minutes and open a matching freelance Saudi IBAN. We send Arabic **Tap Connect** links (`POST /v2/lead` → `POST /v2/connect`) via WhatsApp starting **Week 1** so KYC runs in parallel with code.
+What we can do: the moment the payment is confirmed, the chef sees the earning in their app, so they know the money is coming and can cook with confidence. The transfer to their IBAN follows automatically. If faster payouts matter enough, we ask Tap's commercial team in week 1 what is possible.
 
----
+Souqna should not collect everything into its own bank account and pay chefs by hand. That makes Souqna a payment intermediary without a licence.
 
-### 4. *"Tap fees MUST come out of the chef's share — my 15% margin is tight."*
-- **Show the math we built:** Tap deducts gateway MDR (+ 15% VAT) from Souqna's Master wallet while crediting `destinations[0].amount` net to the chef. On a `200.00 SAR` `mada` order (`15%` = `30.00 SAR` commission, `4.03 SAR` Tap fee incl. VAT), FastAPI sends `destinations[0].amount = 165.97 SAR`. Souqna's Master wallet keeps `34.03 SAR` → Tap deducts `4.03 SAR` → **Souqna nets exact `30.00 SAR` to the single halala**.
-- **Flag the UX decision:** Let customers pick `mada` vs `Card` on Souqna's checkout screen before calling `POST /v2/charges` so we know the exact fee (`1.75%` vs `2.75% + 1 SAR`) upfront rather than guessing behind `src_all`.
+## "Half of our chefs have no commercial registration."
+
+Requiring a CR would cut a big part of your supply. Every chef still has to pass Tap's KYC before receiving money. A chef without a CR can register with a freelance document and an IBAN in their own name. I'd confirm the exact document list with Tap compliance in week 1, and we start onboarding in week 2 so approvals run alongside the build.
+
+## "Tap's fee has to come out of the chef's share. My 15% is tight."
+
+That's what the split does. Tap takes its fee from Souqna's side, so we deduct the fee from the chef's amount before sending it. On a 200 SAR mada order: commission 30.00, Tap fee 4.03, chef 165.97. Souqna's wallet holds 34.03, Tap takes its 4.03, and Souqna keeps exactly 30.00.
+
+One design choice matters here: the customer picks the payment method on Souqna's page, so we know the fee before we create the charge. mada costs less than a credit card, so the chef's amount depends on it.
+
+## "Can we really launch in 6 weeks?"
+
+The code, yes. The risk is approving 300 chefs, which depends on their documents. So we launch with the chefs already approved, keep the rest hidden until they pass, and add them in waves. Nobody gets paid through a workaround.

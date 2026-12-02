@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+import json
 from pathlib import Path
 import secrets
 from typing import Any
@@ -31,22 +32,26 @@ from app.tap import (
 STATIC_DIR = Path(__file__).parent / "static"
 
 API_DESCRIPTION = """
-**Souqna (سوقنا) × Tap Payments v2** — End-to-end Saudi home-chef marketplace split-payment API.
+Payments API for **Souqna**, a Saudi marketplace for home-cooked food, built on **Tap Payments v2**.
 
-### Key Architectural Highlights
-* **Integer-Halala Split Engine (`1 SAR = 100 halalas`):** Computes `15%` (regular) or `20%` (catering) commission while deducting Tap's KSA gateway MDR (+ 15% VAT) from the **chef's share** (`destinations.destination[0].amount = chef_net`). Because Tap deducts gateway fees from Souqna's master wallet remainder (`commission + tap_fee`), Souqna nets its exact `15.00%` / `20.00%` commission to the single halala.
-* **Live Tap Charges v2 (`POST /v2/charges`):** Sends `destinations` split routing first; when running with standard non-Marketplace sandbox keys (`1172: Destination id is invalid`), preserves the exact outbound split request + Tap response for auditability and seamlessly creates a live `checkout.tap.company` hosted charge.
-* **Dual Verification:** Redirect verification via `GET /v2/charges/{id}` + constant-time HMAC-SHA256 `hashstring` webhook verification on `POST /api/v1/webhooks/tap`.
+A customer pays once. Tap routes the chef's share to the chef's destination and leaves Souqna's commission in the platform wallet, where Tap takes its fee.
 
-### Quick Links
-* [Interactive Checkout Studio (`/`)](/) · [Executive Scoping Doc (`/scoping`)](/scoping) · [Scalar API Portal (`/scalar`)](/scalar)
+**The flow**
+
+1. `GET /api/v1/catalog` lists dishes and payment methods.
+2. `POST /api/v1/split/preview` shows the split before paying: chef, Souqna commission (15% or 20% on catering) and Tap's fee, all in halalas.
+3. `POST /api/v1/orders/checkout` creates one Tap charge with the chef as `destinations[0]` and returns Tap's hosted payment URL.
+4. After payment, `GET /api/v1/orders/{order_id}/verify` reads the charge back from Tap.
+5. Tap posts the result to `POST /api/v1/webhooks/tap`, signed with a `hashstring` HMAC-SHA256 header that Souqna verifies.
+
+[Store](/) · [Orders](/console) · [Scoping plan](/scoping) · [Swagger UI](/docs)
 """
 
 TAGS_METADATA = [
-    {"name": "Catalog & Split Math", "description": "Saudi home-chef menu, KSA payment rail MDRs, and integer-halala split calculator."},
-    {"name": "Marketplace Checkout", "description": "Create live Tap Sandbox split charges, inspect orders, and verify `GET /v2/charges/{id}`."},
-    {"name": "Webhooks", "description": "Official Tap HMAC-SHA256 `hashstring` webhook consumer and 1-click signed simulator."},
-    {"name": "System", "description": "Service health and sandbox environment diagnostics."},
+    {"name": "Split & Catalog", "description": "Menu items, KSA payment fee schedules, and halala split endpoints."},
+    {"name": "Orders & Checkout", "description": "Create Tap v2 split charges and verify live charge status."},
+    {"name": "Webhooks", "description": "Tap HMAC-SHA256 `hashstring` webhook receiver and test dispatcher."},
+    {"name": "System", "description": "Service health and runtime configuration."},
 ]
 
 
@@ -63,11 +68,19 @@ def create_app(
     )
 
     app = FastAPI(
-        title="Souqna × Tap Payments API",
+        title="Souqna Split Payments API",
         version="1.0.0",
-        summary="KSA Home-Chef Marketplace Split-Payment Engine on Tap Payments v2",
+        summary="Saudi home-chef marketplace checkout and split settlement API on Tap v2",
         description=API_DESCRIPTION,
         openapi_tags=TAGS_METADATA,
+        swagger_ui_parameters={
+            "docExpansion": "list",
+            "defaultModelsExpandDepth": 1,
+            "displayRequestDuration": True,
+            "tryItOutEnabled": True,
+            "filter": True,
+            "syntaxHighlight.theme": "agate",
+        },
     )
     app.state.settings = settings
     app.state.store = store
@@ -83,37 +96,86 @@ def create_app(
         host = request.headers.get("x-forwarded-host") or request.headers.get("host") or "localhost:8090"
         return f"{proto}://{host}"
 
-    # ------------------------------------------------------------------
-    # Web Pages & Modern API Docs
-    # ------------------------------------------------------------------
     @app.get("/", include_in_schema=False)
     async def storefront_ui():
         return FileResponse(STATIC_DIR / "index.html")
+
+    @app.get("/console", include_in_schema=False)
+    async def console_ui():
+        return FileResponse(STATIC_DIR / "console.html")
 
     @app.get("/scoping", include_in_schema=False)
     async def scoping_doc_ui():
         return FileResponse(STATIC_DIR / "scoping.html")
 
     @app.get("/scalar", include_in_schema=False)
-    async def scalar_api_reference():
-        html = """<!doctype html>
-<html>
+    async def scalar_api_reference(request: Request):
+        base_url = resolve_base_url(request)
+        scalar_cfg = json.dumps(
+            {
+                "theme": "none",
+                "forceDarkModeState": "light",
+                "hideDarkModeToggle": True,
+                "layout": "modern",
+                "defaultHttpClient": {"targetKey": "shell", "clientKey": "curl"},
+                "hideModels": False,
+                "servers": [{"url": base_url, "description": "Souqna"}],
+            }
+        )
+        html = f"""<!doctype html>
+<html lang="en">
   <head>
-    <title>Souqna × Tap API Reference (Scalar)</title>
+    <title>Souqna API reference</title>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/static/brand/mark.svg" />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" />
+    <style>
+      body {{ margin: 0; }}
+      .bar {{ display: flex; align-items: center; gap: 16px; padding: 0 24px; height: 64px; background: #fff; font: 500 15px "IBM Plex Sans", sans-serif; }}
+      .bar a {{ color: #4A433C; text-decoration: none; }}
+      .bar a:hover {{ color: #1A1613; }}
+      .bar .brand {{ display: flex; align-items: center; gap: 10px; margin-inline-end: auto; color: #1A1613; font-weight: 600; }}
+      .bar .brand b {{ font: 700 24px/1 "Aref Ruqaa", serif; }}
+      .sadu {{ height: 12px; background: #A3261F url("/static/brand/sadu.svg") repeat-x center / auto 100%; }}
+      .light-mode, .dark-mode {{
+        --scalar-font: "IBM Plex Sans", sans-serif;
+        --scalar-font-code: "IBM Plex Mono", monospace;
+        --scalar-color-accent: #A3261F;
+        --scalar-radius: 8px;
+        --scalar-radius-lg: 12px;
+      }}
+      .light-mode {{
+        --scalar-background-1: #FFFFFF;
+        --scalar-background-2: #FAF7F2;
+        --scalar-background-3: #F3EEE5;
+        --scalar-border-color: #E6DFD3;
+        --scalar-color-1: #1A1613;
+        --scalar-color-2: #4A433C;
+        --scalar-color-3: #6B6259;
+        --scalar-button-1: #A3261F;
+        --scalar-button-1-color: #FFFFFF;
+        --scalar-button-1-hover: #7F1B16;
+        --scalar-color-green: #1B6245;
+        --scalar-color-orange: #C77F0A;
+        --scalar-color-red: #A3261F;
+      }}
+      .light-mode .t-doc__sidebar {{ --scalar-sidebar-background-1: #FAF7F2; --scalar-sidebar-item-active-background: #F8EAE7; --scalar-sidebar-color-active: #7F1B16; }}
+    </style>
   </head>
   <body>
-    <script id="api-reference" data-url="/openapi.json"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+    <div class="bar">
+      <a class="brand" href="/"><img src="/static/brand/mark.svg" width="34" height="34" alt="" /><b>سوقنا</b> API</a>
+      <a href="/">Store</a><a href="/console">Orders</a><a href="/scoping">Scoping plan</a><a href="/docs">Swagger UI</a>
+    </div>
+    <div class="sadu"></div>
+    <script id="api-reference" data-url="/openapi.json" data-configuration='{scalar_cfg}'></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference@1.25.130"></script>
   </body>
 </html>"""
         return HTMLResponse(content=html)
 
-    # ------------------------------------------------------------------
-    # System & Catalog
-    # ------------------------------------------------------------------
-    @app.get("/health", tags=["System"], summary="Health & Sandbox Configuration Status")
+    @app.get("/health", tags=["System"], summary="Service health check")
     async def health() -> dict[str, Any]:
         return {
             "status": "ok",
@@ -125,11 +187,7 @@ def create_app(
             "strict_destinations": settings.strict_destinations,
         }
 
-    @app.get(
-        "/api/v1/catalog",
-        tags=["Catalog & Split Math"],
-        summary="List Saudi Home-Chef Dishes, Payment Rails & Tap Test Cards",
-    )
+    @app.get("/api/v1/catalog", tags=["Split & Catalog"], summary="Get menu items, fee schedules, and test cards")
     async def get_catalog() -> dict[str, Any]:
         return {
             "currency": "SAR",
@@ -142,11 +200,7 @@ def create_app(
             "test_cards": TAP_SANDBOX_TEST_CARDS,
         }
 
-    @app.post(
-        "/api/v1/split/preview",
-        tags=["Catalog & Split Math"],
-        summary="Preview Split Breakdown for a Catalog Dish",
-    )
+    @app.post("/api/v1/split/preview", tags=["Split & Catalog"], summary="Preview split amounts for a menu dish")
     async def preview_dish_split(body: SplitPreviewRequest) -> dict[str, Any]:
         dish = next((d for d in DISH_CATALOG if d["id"] == body.dish_id), None)
         if not dish:
@@ -162,8 +216,8 @@ def create_app(
     @app.post(
         "/api/v1/split/calculate",
         response_model=SplitBreakdown,
-        tags=["Catalog & Split Math"],
-        summary="Calculate Integer-Halala Split for Any Custom SAR Amount",
+        tags=["Split & Catalog"],
+        summary="Calculate halala split for an arbitrary SAR amount",
     )
     async def calculate_custom_split(body: CustomSplitMathRequest) -> dict[str, Any]:
         try:
@@ -175,22 +229,17 @@ def create_app(
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
-    # ------------------------------------------------------------------
-    # Checkout & Order Verification
-    # ------------------------------------------------------------------
     @app.post(
         "/api/v1/orders/checkout",
         response_model=CheckoutResponse,
         status_code=201,
-        tags=["Marketplace Checkout"],
-        summary="Create a Tap Sandbox Split-Payment Charge (`POST /v2/charges`)",
+        tags=["Orders & Checkout"],
+        summary="Create a Tap v2 split charge and return checkout URL",
     )
     async def create_checkout(body: CheckoutRequest, request: Request) -> dict[str, Any]:
         if not settings.tap_secret_key:
-            raise HTTPException(
-                status_code=503,
-                detail="TAP_SECRET_KEY is not configured. Set TAP_SECRET_KEY in .env (from developers.tap.company).",
-            )
+            raise HTTPException(status_code=503, detail="TAP_SECRET_KEY is not configured in .env")
+
         dish = next((d for d in DISH_CATALOG if d["id"] == body.dish_id), None)
         if not dish:
             raise HTTPException(status_code=404, detail=f"Dish '{body.dish_id}' not found")
@@ -215,7 +264,7 @@ def create_app(
             "customer_initiated": True,
             "threeDSecure": True,
             "save_card": body.save_card_for_souqna_plus,
-            "description": f"Souqna — {body.quantity}x {dish['name']} ({dish['chef']['name']})",
+            "description": f"Souqna - {body.quantity}x {dish['name']} ({dish['chef']['name']})",
             "metadata": {
                 "order_id": order_id,
                 "dish_id": dish["id"],
@@ -237,10 +286,7 @@ def create_app(
                 "first_name": body.customer.first_name.strip() or "Sara",
                 "last_name": body.customer.last_name.strip() or "AlQahtani",
                 "email": body.customer.email.strip() or "sara.qahtani@souqna.sa",
-                "phone": {
-                    "country_code": country_digits,
-                    "number": phone_digits,
-                },
+                "phone": {"country_code": country_digits, "number": phone_digits},
             },
             "source": {"id": "src_all"},
             "destinations": {
@@ -269,17 +315,17 @@ def create_app(
         error_code = str((tap_body.get("errors") or [{}])[0].get("code") or "")
         is_unprovisioned_dest = status_code >= 400 and error_code in {"1172", "2109"}
 
+        # A key without Marketplace rejects the destination (1172, or 2109 for unauthorised).
+        # Keep the rejected request for the record and charge without the split, unless STRICT_DESTINATIONS is on.
         if is_unprovisioned_dest and not settings.strict_destinations:
             split_mode = "sandbox_fallback_pending_marketplace_key"
-            fallback_payload = {
-                k: v for k, v in charge_payload_with_destinations.items() if k != "destinations"
-            }
+            fallback_payload = {k: v for k, v in charge_payload_with_destinations.items() if k != "destinations"}
             fb_status, fb_body = await tap_client.create_charge(fallback_payload)
             if fb_status >= 400 or not (fb_body.get("transaction") or {}).get("url"):
                 raise HTTPException(
                     status_code=502,
                     detail={
-                        "message": "Tap sandbox fallback charge creation failed",
+                        "message": "Tap fallback charge creation failed",
                         "destination_attempt": destination_attempt,
                         "fallback_response": fb_body,
                     },
@@ -330,19 +376,11 @@ def create_app(
             "order": order,
         }
 
-    @app.get(
-        "/api/v1/orders",
-        tags=["Marketplace Checkout"],
-        summary="List Recent Marketplace Sandbox Orders",
-    )
+    @app.get("/api/v1/orders", tags=["Orders & Checkout"], summary="List recent orders")
     async def list_orders(limit: int = Query(default=20, ge=1, le=100)) -> dict[str, Any]:
         return {"orders": store.list_recent(limit=limit)}
 
-    @app.get(
-        "/api/v1/orders/{order_id}",
-        tags=["Marketplace Checkout"],
-        summary="Get Order, Split Breakdown & Raw Tap Payloads",
-    )
+    @app.get("/api/v1/orders/{order_id}", tags=["Orders & Checkout"], summary="Retrieve order and split payloads")
     async def get_order(order_id: str) -> dict[str, Any]:
         order = store.get(order_id)
         if not order:
@@ -351,12 +389,12 @@ def create_app(
 
     @app.get(
         "/api/v1/orders/{order_id}/verify",
-        tags=["Marketplace Checkout"],
-        summary="Re-Fetch Live Charge Status from Tap (`GET /v2/charges/{id}`)",
+        tags=["Orders & Checkout"],
+        summary="Fetch latest charge state from Tap (GET /v2/charges/{id})",
     )
     async def verify_order_from_tap(
         order_id: str,
-        tap_id: str | None = Query(default=None, description="Optional Tap chg_... ID from redirect query string"),
+        tap_id: str | None = Query(default=None, description="Tap charge ID passed on redirect"),
     ) -> dict[str, Any]:
         order = store.get(order_id)
         if not order:
@@ -387,18 +425,9 @@ def create_app(
         store.save(order)
         return {"order": order}
 
-    # ------------------------------------------------------------------
-    # Webhooks (HMAC-SHA256 `hashstring` Verification)
-    # ------------------------------------------------------------------
-    async def _handle_tap_webhook(
-        payload: dict[str, Any],
-        incoming_hash: str | None,
-    ) -> dict[str, Any]:
+    async def _handle_tap_webhook(payload: dict[str, Any], incoming_hash: str | None) -> dict[str, Any]:
         if not verify_tap_webhook(payload, incoming_hash, settings.tap_secret_key):
-            raise HTTPException(
-                status_code=401,
-                detail="Invalid Tap webhook hashstring HMAC-SHA256 signature",
-            )
+            raise HTTPException(status_code=401, detail="Invalid Tap webhook hashstring signature")
 
         order_id = (
             (payload.get("metadata") or {}).get("order_id")
@@ -433,7 +462,7 @@ def create_app(
         "/api/v1/webhooks/tap",
         response_model=WebhookAckResponse,
         tags=["Webhooks"],
-        summary="Receive & Verify Tap Charges Webhook (`hashstring` HMAC-SHA256)",
+        summary="Receive and verify Tap webhook (HMAC-SHA256 hashstring)",
     )
     async def tap_webhook(
         payload: dict[str, Any],
@@ -453,7 +482,7 @@ def create_app(
     @app.post(
         "/api/v1/orders/{order_id}/simulate-webhook",
         tags=["Webhooks"],
-        summary="Sign & Dispatch a Verified Tap Webhook Event for Testing",
+        summary="Sign and dispatch a test webhook event for an order",
     )
     async def simulate_signed_webhook(
         order_id: str,
@@ -464,9 +493,7 @@ def create_app(
             raise HTTPException(status_code=404, detail="Order not found")
 
         latest = order.get("latest_tap_charge") or {}
-        target_status = status_override or (
-            "CAPTURED" if order["status"] == "INITIATED" else order["status"]
-        )
+        target_status = status_override or ("CAPTURED" if order["status"] == "INITIATED" else order["status"])
 
         simulated_charge = {
             **latest,
@@ -491,8 +518,7 @@ def create_app(
 
         signed_hash = compute_tap_hashstring(simulated_charge, settings.tap_secret_key)
         ack = await _handle_tap_webhook(simulated_charge, signed_hash)
-        updated_order = store.get(order_id)
-        return {"webhook_ack": ack, "signed_hashstring": signed_hash, "order": updated_order}
+        return {"webhook_ack": ack, "signed_hashstring": signed_hash, "order": store.get(order_id)}
 
     return app
 

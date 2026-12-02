@@ -118,6 +118,7 @@ def test_e2e_checkout_with_1172_fallback_verify_and_signed_webhook(tmp_path: Pat
         return httpx.Response(404)
 
     settings = Settings(
+        _env_file=None,  # keep the test independent of the local .env
         tap_secret_key="sk_test_unit_key",
         strict_destinations=False,
         database_path=str(tmp_path / "test.db"),
@@ -170,5 +171,6 @@ def test_e2e_checkout_with_1172_fallback_verify_and_signed_webhook(tmp_path: Pat
     # 4. Docs & UI routes render 200
     assert client.get("/").status_code == 200
     assert client.get("/scoping").status_code == 200
+    assert client.get("/console").status_code == 200
     assert client.get("/scalar").status_code == 200
     assert client.get("/docs").status_code == 200

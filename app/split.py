@@ -7,8 +7,8 @@ def round_half_up(value: Decimal) -> int:
 
 
 def to_halalas(sar_amount: float | Decimal) -> int:
-    dec = Decimal(str(sar_amount))
-    halalas = round_half_up(dec * Decimal("100"))
+    # 1 SAR = 100 halalas
+    halalas = round_half_up(Decimal(str(sar_amount)) * Decimal("100"))
     if halalas <= 0:
         raise ValueError("Order amount must be greater than 0.00 SAR")
     return halalas
@@ -23,20 +23,8 @@ def calculate_split(
     category: OrderCategory,
     payment_method: PaymentMethodId = "mada",
 ) -> dict:
-    """
-    Computes the exact marketplace payment split in integer halalas (1 SAR = 100 halalas).
-
-    Tap Marketplace Mechanics:
-    - Tap deducts its gateway processing fee (+ 15% KSA VAT on the fee) from the Master (Souqna) wallet.
-    - `destinations.destination[0].amount` is credited NET to the chef's destination account.
-    - Therefore, to deduct Tap's fee from the chef's share while keeping Souqna's exact 15% / 20% commission:
-        chef_net = total - souqna_commission - tap_fee_incl_vat
-        master_wallet_gross_remainder = total - chef_net = souqna_commission + tap_fee_incl_vat
-      Once Tap deducts `tap_fee_incl_vat` from Souqna's master wallet, Souqna nets exact `souqna_commission`
-      down to the single halala.
-    """
     if category not in COMMISSION_RATES:
-        raise ValueError(f"Unsupported category '{category}'. Choose 'regular' or 'catering'.")
+        raise ValueError(f"Unsupported category '{category}'. Expected 'regular' or 'catering'.")
     if payment_method not in PAYMENT_METHODS:
         raise ValueError(f"Unsupported payment_method '{payment_method}'.")
 
@@ -49,18 +37,20 @@ def calculate_split(
     total_h = to_halalas(amount_sar)
     commission_h = round_half_up(Decimal(total_h) * commission_rate)
 
-    # Informational ZATCA VAT inside Souqna's VAT-inclusive commission
+    # VAT inside Souqna's commission, needed for the ZATCA invoice
     commission_excl_vat_h = round_half_up(Decimal(commission_h) / (Decimal("1") + vat_rate))
     commission_vat_h = commission_h - commission_excl_vat_h
 
-    # Tap gateway MDR + 15% VAT on financial processing fee
+    # Tap's fee plus 15% VAT on the fee
     tap_fee_excl_vat_h = round_half_up(Decimal(total_h) * percent_rate) + fixed_halalas
     tap_fee_vat_h = round_half_up(Decimal(tap_fee_excl_vat_h) * vat_rate)
     tap_fee_total_h = tap_fee_excl_vat_h + tap_fee_vat_h
 
+    # Tap takes its fee from Souqna's wallet, so the fee comes off the chef's amount here.
+    # Souqna's wallet then holds commission + fee, and after Tap's fee exactly the commission is left.
     chef_net_h = total_h - commission_h - tap_fee_total_h
     if chef_net_h <= 0:
-        raise ValueError("Order total is too small to cover platform commission and Tap gateway fees.")
+        raise ValueError("Order total is too small to cover commission and gateway fees.")
 
     master_gross_h = total_h - chef_net_h
 

@@ -1,87 +1,113 @@
-# Souqna (سوقنا) × Tap Payments API
+<p align="center"><img src="app/static/brand/mark.svg" width="72" alt="Souqna"></p>
 
-[![CI](https://github.com/anqorithm/souqna-tap/actions/workflows/ci.yml/badge.svg)](https://github.com/anqorithm/souqna-tap/actions)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-10b981)
-![FastAPI](https://img.shields.io/badge/FastAPI-Tap%20Charges%20v2-059669)
-![Market](https://img.shields.io/badge/KSA-SAR%20%C2%B7%20Halalas-0ea5e9)
+<h1 align="center">Souqna × Tap</h1>
 
-End-to-end **Scoping Plan** and **Working Tap Sandbox Split-Payment Integration** built with **FastAPI** for **Souqna (سوقنا)** — a Saudi marketplace connecting customers with 300 home chefs & caterers.
+<p align="center">
+A Saudi marketplace for home-cooked food. The customer pays once on Tap, and the payment is split between the chef and Souqna.<br>
+<b><a href="https://souqnatab.duckdns.org">souqnatab.duckdns.org</a></b>
+</p>
 
----
+This is my answer to Tap's scoping assignment. It has two parts:
 
-## Deliverables at a Glance
+1. **[Scoping plan](https://souqnatab.duckdns.org/scoping)** (also in [SCOPING.md](SCOPING.md)): how I'd take Souqna's request from the first call to a plan both Souqna and Tap's integration team can act on. English and Arabic.
+2. **A working integration** on Tap's sandbox for one flow: a customer pays for a food order, and Tap splits the payment between Souqna and the chef.
 
-| Deliverable | Where to View | What It Covers |
-|---|---|---|
-| **1. Scoping Plan** | [`SCOPING.md`](./SCOPING.md) · Web/PDF view at `/scoping` | Discovery call script, 6 compliance/architectural red flags solved on Tap, worked halala math, Mermaid/SVG sequence diagram, and 6-week KSA launch plan. |
-| **2. Working Split Integration** | [`app/main.py`](./app/main.py) · Live Checkout Studio at `/` | FastAPI backend + interactive checkout studio calling `POST https://api.tap.company/v2/charges` (`destinations` split), `GET /v2/charges/{id}` return verification, and `POST /api/v1/webhooks/tap` HMAC-SHA256 `hashstring` verification. |
-| **Interactive API Docs** | `/scalar` *(Scalar Portal)* · `/docs` *(Swagger)* · `/redoc` | Try split math, create live sandbox charges, and verify webhooks directly in the browser. |
-| **Founder Role-Play Prep** | [`docs/FOUNDER_ROLEPLAY.md`](./docs/FOUNDER_ROLEPLAY.md) | Concise battlecard for handling founder pushback during the 15-minute walkthrough. |
+## Try it
 
----
+| Page | What it shows |
+|---|---|
+| [Store](https://souqnatab.duckdns.org) | Pick a dish and a payment method, see the split, pay on Tap |
+| [Orders](https://souqnatab.duckdns.org/console) | Every order, its split, and the exact JSON sent to and returned by Tap |
+| [Scoping plan](https://souqnatab.duckdns.org/scoping) | The plan for the founder and Tap's team |
+| [API reference](https://souqnatab.duckdns.org/scalar) · [Swagger UI](https://souqnatab.duckdns.org/docs) | The Souqna API |
 
-## Quick Start (30 Seconds)
+Pay with Tap's mada test card: `4464 0400 0000 0007`, expiry `01/39`, CVV `100`. The site switches between English and Arabic from the header.
 
-### Option A: Using `uv` (Recommended)
+## How the split works
+
+A customer orders a 200.00 SAR kabsa and pays with mada.
+
+```mermaid
+flowchart LR
+    C[Customer pays 200.00] --> T[Tap: one charge<br/>chef is destinations 0]
+    T --> K[Chef's wallet<br/>165.97]
+    T --> S[Souqna's wallet<br/>34.03]
+    S --> F[Tap fee 4.03]
+    S --> N[Souqna keeps 30.00<br/>exactly 15%]
+```
+
+| | mada, daily dish | Card, daily dish | Card, catering |
+|---|--:|--:|--:|
+| Order | 200.00 | 200.00 | 200.00 |
+| Souqna commission | 30.00 (15%) | 30.00 (15%) | 40.00 (20%) |
+| Tap fee incl. 15% VAT | 4.03 | 7.48 | 7.48 |
+| **Chef receives** | **165.97** | **162.52** | **152.52** |
+
+Tap takes its fee from the platform's side of a split. The founder wants the fee to come out of the chef's share, so Souqna takes the fee off the chef's amount before sending it to Tap. What is left in Souqna's wallet is the commission plus the fee, and after Tap's fee exactly the commission remains. Everything is calculated in halalas, so the three parts always add up to the total. The fee rates are examples until Souqna signs its Tap agreement.
+
+## The flow in the code
+
+1. `POST /api/v1/split/preview` works out the split for the dish, quantity and payment method ([app/split.py](app/split.py)).
+2. `POST /api/v1/orders/checkout` creates one charge on `POST /v2/charges` with `destinations.destination[0] = {id, amount: chef_net, currency: SAR}` and returns Tap's hosted payment URL ([app/main.py](app/main.py)).
+3. The customer pays on `checkout.tap.company`. Card details and 3-D Secure stay with Tap.
+4. Tap redirects back with `tap_id`, and Souqna reads the charge back with `GET /v2/charges/{id}` instead of trusting the redirect.
+5. Tap posts the charge to `POST /api/v1/webhooks/tap`. Souqna checks the `hashstring` header, an HMAC-SHA256 of the charge fields with the secret key, and rejects anything that does not match ([app/tap.py](app/tap.py)).
+
+### About the destination id
+
+Each chef is a Tap destination, created when the chef passes Tap's onboarding (`POST /v3/lead` then `POST /v3/connect/account`). That needs Marketplace enabled on the account and real KYC data, even in test mode. A plain test key can't create destinations and Tap answers `1172 Destination id is invalid`.
+
+For this demo I use destination `68106576`, which exists on Tap's public test marketplace (the one behind the sample keys in Tap's docs). With it, Tap accepts the split and returns it on the charge:
+
+```json
+"destinations": { "amount": 165.97, "currency": "SAR", "count": 1,
+  "destination": [{ "id": "68106576", "amount": 165.97, "currency": "SAR" }] }
+```
+
+If Tap ever rejects the destination, the checkout still works: it charges without the split, records Tap's error, and the Orders page says so plainly. Set `STRICT_DESTINATIONS=true` to fail instead.
+
+## Run it locally
+
 ```bash
+cp .env.example .env        # add your Tap test secret key
 uv sync
-uv run pytest -v
-uv run uvicorn app.main:app --host 0.0.0.0 --port 8090
+uv run uvicorn app.main:app --reload --port 8090
+uv run pytest
 ```
 
-### Option B: Standard `pip` / `venv`
-```bash
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-pytest -v
-uvicorn app.main:app --host 0.0.0.0 --port 8090
+Python 3.13, FastAPI, httpx and SQLite. The front end is plain HTML, CSS and JavaScript with no build step.
+
+## Deploy
+
+The live site runs on a small Linux server behind Caddy, which also handles the HTTPS certificate:
+
+- [deploy/souqna-tap.service](deploy/souqna-tap.service) keeps the app running as a systemd user service.
+- [deploy/Caddyfile.snippet](deploy/Caddyfile.snippet) proxies `souqnatab.duckdns.org` to the app, and [deploy/enable-https.sh](deploy/enable-https.sh) adds it to Caddy.
+- A [Dockerfile](Dockerfile) and [docker-compose.yml](docker-compose.yml) are there too.
+
+## What's in the repo
+
+```
+app/
+  main.py        API routes, Tap checkout, verify and webhook
+  split.py       commission and fee split in halalas
+  tap.py         Tap client and webhook signature check
+  catalog.py     dishes, chefs, payment methods and fee rates
+  store.py       SQLite order store
+  static/        store, orders and plan pages, brand assets
+tests/           split math, webhook signature, full checkout flow
+SCOPING.md       the scoping plan
+docs/            founder Q&A for the walkthrough, submission email
 ```
 
-### Option C: Docker Compose
-```bash
-docker compose up --build -d
-```
+## Photo credits
 
-Then open:
-- **Checkout Studio:** `http://localhost:8090/`
-- **Executive Scoping Doc (Print/PDF ready):** `http://localhost:8090/scoping`
-- **Scalar API Reference:** `http://localhost:8090/scalar`
-- **Swagger OpenAPI UI:** `http://localhost:8090/docs`
+Dish photos are from Wikimedia Commons, cropped:
 
-*(Copy `.env.example` to `.env` and set your `TAP_SECRET_KEY` from `developers.tap.company`, plus optional Marketplace `TAP_DESTINATION_ID`.)*
+- Kabsa: [Mandi Lamb Shank](https://commons.wikimedia.org/wiki/File:Mandi_Lamb_Shank,_Lepak_@_Sultan,_62_Bussorah_St,_Singapore_(02).jpg) by Moheen Reeyad, CC BY-SA 4.0
+- Saleeg: [The Hijazi Saleeg](https://commons.wikimedia.org/wiki/File:The_Hijazi_Saleeg.jpg) by Sayom, CC BY-SA 4.0
+- Catering: [Chicken Kuzhi Mandi](https://commons.wikimedia.org/wiki/File:Chicken_Kuzhi_Mandi.jpg) by Sannidhishetty, CC BY-SA 4.0
+- Coffee: [Arabic coffee with dates](https://commons.wikimedia.org/wiki/File:Arabic_coffee_with_dates.jpg) by Slywire, CC BY-SA 4.0
+- Hero plate: [Machboos](https://commons.wikimedia.org/wiki/File:Machboos_(cropped).JPG) by Miansari66, CC0
 
----
-
-## How the Split Math & Sandbox Fallback Work
-
-### 1. Integer-Halala Split Accounting (`app/split.py`)
-Tap deducts gateway processing fees (+ 15% KSA VAT on the fee) from the **Master (Souqna) wallet** while crediting `destinations.destination[0].amount` **net** to the chef.  
-To deduct Tap's fee from the chef's share while guaranteeing Souqna nets its exact **15% (regular)** or **20% (catering)** commission:
-
-$$\text{chef\_net\_halalas} = \text{total} - \text{round}(\text{total} \times \text{commission\_rate}) - \text{tap\_fee\_incl\_vat}$$
-
-- **Example (`200.00 SAR` Regular Kabsa · 15% Commission · `mada` at `1.75%` + 15% Fee VAT):**
-  - Customer pays: **`200.00 SAR`** (`20,000` halalas)
-  - Tap fee (+ 15% VAT): **`4.03 SAR`** (`403` halalas — absorbed by chef)
-  - Sent in `destinations[0].amount`: **`165.97 SAR`** (`16,597` halalas → Chef IBAN)
-  - Retained in Souqna Master Wallet: `34.03 SAR` → Tap deducts `4.03 SAR` → **Souqna nets exact `30.00 SAR` (`15.00%`)**
-
-### 2. Tap Sandbox Marketplace Keys (`1172` Handling in `app/main.py`)
-- Provisioning sub-merchant `destination_id`s via `POST /v2/business` requires **Tap Marketplace API keys** (standard merchant `sk_test_...` keys return `2109` on `/v2/business` and `1172: Destination id is invalid` on `/v2/charges` when an unlinked destination ID is passed).
-- Every `POST /api/v1/orders/checkout` call **always constructs and sends the real `destinations` payload to Tap first**:
-  - **With a valid Marketplace `TAP_DESTINATION_ID`:** Runs in `live_destinations` mode directly.
-  - **With a standard `sk_test_...` key (`STRICT_DESTINATIONS=false`):** Records the exact outbound `destinations` JSON + Tap's `1172` response in `order.destination_attempt` (inspectable in the UI & API) and automatically creates a live fallback charge on `https://checkout.tap.company` so 3DS payment, `GET /v2/charges/{id}` confirmation, and HMAC `hashstring` webhooks work end-to-end.
-
----
-
-## Core API Endpoints
-
-| Method | Endpoint | Description |
-|---|---|---|
-| `GET` | `/api/v1/catalog` | Dishes, chef KYC profiles (CR vs `وثيقة العمل الحر`), KSA MDRs, and Tap test cards |
-| `POST` | `/api/v1/split/preview` | Preview SAR & halala split for a catalog dish |
-| `POST` | `/api/v1/split/calculate` | Compute integer-halala split for any custom SAR amount, tier & rail |
-| `POST` | `/api/v1/orders/checkout` | Create a Tap v2 split charge (`POST /v2/charges`) & return `checkout_url` |
-| `GET` | `/api/v1/orders/{order_id}/verify` | Re-fetch live charge status from Tap (`GET /v2/charges/{id}`) |
-| `POST` | `/api/v1/webhooks/tap` | Verify Tap `hashstring` HMAC-SHA256 signature & mark order `CAPTURED` |
-| `POST` | `/api/v1/orders/{order_id}/simulate-webhook` | Sign & dispatch a genuine HMAC-SHA256 webhook event for instant testing |
+Payment method logos and the Tap logo come from Tap's own CDN. Souqna is a made-up brand from the assignment.
