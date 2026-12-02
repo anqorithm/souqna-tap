@@ -95,7 +95,7 @@ app/
   store.py       SQLite order store
   static/        store and orders pages, brand assets
 tests/           split math, webhook signature, full checkout flow
-docs/            the scoping plan (PDFs, printed from scoping-plan.html), founder Q&A, submission email
+docs/            the scoping plan (PDFs, printed from scoping-plan.html) and the founder Q&A
 ```
 
 ## Photo credits
