@@ -147,7 +147,7 @@
         <table>
           <thead><tr><th style="width:25%">Request</th><th style="width:11%">Answer</th><th>What we do</th></tr></thead>
           <tbody>
-            <tr><td>mada, Apple Pay, cards and Tabby</td><td><span class="ans yes">Yes</span></td><td>All four through one Tap integration. Apple Pay needs Souqna's domain verified. Tabby needs approval from Tabby through Tap and has a 10 SAR minimum.</td></tr>
+            <tr><td>mada, Apple Pay, cards and Tabby</td><td><span class="ans yes">Yes</span></td><td>All four through one Tap integration, on the website and in the app. Apple Pay needs Souqna's domain verified for the website and an Apple merchant ID for the app. Tabby needs approval from Tabby through Tap and has a 10 SAR minimum.</td></tr>
             <tr><td>15% commission, 20% on catering</td><td><span class="ans yes">Yes</span></td><td>Souqna's server sets the rate per order from the dish category. One chef and one category per order.</td></tr>
             <tr><td>Split each payment between Souqna and the chef</td><td><span class="ans yes">Yes</span></td><td>Tap Marketplace. Each chef is a destination. Every charge carries the chef's amount, and Tap routes it to the chef's wallet.</td></tr>
             <tr><td>Tap fees come out of the chef's share</td><td><span class="ans yes">Yes</span></td><td>Tap takes its fee from Souqna's side of the split. So Souqna sends the chef's amount after deducting the fee, and keeps exactly 15% or 20%.</td></tr>
@@ -169,6 +169,7 @@
           <li>Who pays when an order is refunded: the chef, Souqna, or it depends on the reason?</li>
           <li>Souqna Plus: price, billing day, free trial, and what happens when a renewal fails?</li>
           <li>Expected orders per month and average order value, for daily dishes and for catering.</li>
+          <li>What is the app built with, and does checkout happen inside the app or on a web page?</li>
           <li>Does Souqna already have a Tap account, and is Marketplace enabled on it?</li>
         </ol>
       </section>
@@ -179,7 +180,7 @@
           <div class="in">
             <h3>In scope for launch</h3>
             <ul>
-              <li>Checkout with mada, Apple Pay, Visa, Mastercard and Tabby</li>
+              <li>Checkout on the website and in the app: mada, Apple Pay, Visa, Mastercard and Tabby</li>
               <li>Split per order: chef amount to the chef, commission to Souqna</li>
               <li>15% and 20% commission by dish category</li>
               <li>Chef onboarding and KYC through Tap</li>
@@ -249,7 +250,7 @@
             <tr><td>Order payment with split</td><td><code>POST /v2/charges</code> with <code>destinations.destination[0] = {id, amount, currency}</code></td></tr>
             <tr><td>Confirm payment</td><td><code>GET /v2/charges/{id}</code>, and the webhook signed with the <code>hashstring</code> header</td></tr>
             <tr><td>Refund</td><td><code>POST /v2/refunds</code></td></tr>
-            <tr><td>Souqna Plus, first payment</td><td><code>POST /v2/charges</code> with <code>save_card: true</code> and <code>customer_initiated: true</code></td></tr>
+            <tr><td>Souqna Plus, first payment</td><td><code>POST /v2/charges</code> with <code>save_card: true</code> and <code>customer_initiated: true</code>. No destination, because the membership fee is Souqna's own.</td></tr>
             <tr><td>Souqna Plus, renewal</td><td><code>POST /v2/tokens</code> with <code>saved_card</code>, then <code>POST /v2/charges</code> with <code>customer_initiated: false</code> and <code>payment_agreement.id</code></td></tr>
           </tbody>
         </table>
@@ -283,7 +284,7 @@
         <table>
           <thead><tr><th style="width:25%">الطلب</th><th style="width:11%">الجواب</th><th>ما سنفعله</th></tr></thead>
           <tbody>
-            <tr><td>مدى و Apple Pay والبطاقات وتابي</td><td><span class="ans yes">نعم</span></td><td>الأربعة عبر تكامل واحد مع Tap. يحتاج Apple Pay توثيق نطاق سوقنا، وتابي يحتاج موافقة تابي عبر Tap وحده الأدنى 10 ريال.</td></tr>
+            <tr><td>مدى و Apple Pay والبطاقات وتابي</td><td><span class="ans yes">نعم</span></td><td>الأربعة عبر تكامل واحد مع Tap، في الموقع والتطبيق. يحتاج Apple Pay توثيق نطاق سوقنا للموقع ومعرف تاجر من Apple للتطبيق، وتابي يحتاج موافقة تابي عبر Tap وحده الأدنى 10 ريال.</td></tr>
             <tr><td>عمولة 15% و 20% على الضيافة</td><td><span class="ans yes">نعم</span></td><td>يحدد خادم سوقنا النسبة لكل طلب حسب نوع الطبق. كل طلب من شيف واحد وفئة واحدة.</td></tr>
             <tr><td>تقسيم كل دفعة بين سوقنا والشيف</td><td><span class="ans yes">نعم</span></td><td>عبر Tap Marketplace. كل شيف وجهة (destination)، وكل عملية دفع تحمل مبلغ الشيف فيحوله Tap إلى محفظته.</td></tr>
             <tr><td>رسوم Tap تخصم من نصيب الشيف</td><td><span class="ans yes">نعم</span></td><td>يأخذ Tap رسومه من جهة سوقنا في التقسيم، لذلك ترسل سوقنا مبلغ الشيف بعد خصم الرسوم، وتبقى لها 15% أو 20% بالضبط.</td></tr>
@@ -305,6 +306,7 @@
           <li>من يتحمل الاسترجاع: الشيف أم سوقنا أم حسب السبب؟</li>
           <li>سوقنا بلس: السعر، يوم الخصم، الفترة المجانية، وماذا يحدث إذا فشل التجديد؟</li>
           <li>عدد الطلبات الشهري المتوقع ومتوسط قيمة الطلب، للأطباق اليومية والضيافة.</li>
+          <li>بماذا بني التطبيق، وهل يتم الدفع داخل التطبيق أم في صفحة ويب؟</li>
           <li>هل لدى سوقنا حساب Tap، وهل خدمة Marketplace مفعلة عليه؟</li>
         </ol>
       </section>
@@ -315,7 +317,7 @@
           <div class="in">
             <h3>داخل نطاق الإطلاق</h3>
             <ul>
-              <li>الدفع بمدى و Apple Pay وفيزا وماستركارد وتابي</li>
+              <li>الدفع في الموقع والتطبيق: مدى و Apple Pay وفيزا وماستركارد وتابي</li>
               <li>تقسيم كل طلب: مبلغ الشيف للشيف والعمولة لسوقنا</li>
               <li>عمولة 15% و 20% حسب نوع الطبق</li>
               <li>تسجيل الطهاة والتحقق منهم عبر Tap</li>
@@ -385,7 +387,7 @@
             <tr><td>دفع الطلب مع التقسيم</td><td><code>POST /v2/charges</code> مع <code>destinations.destination[0] = {id, amount, currency}</code></td></tr>
             <tr><td>تأكيد الدفع</td><td><code>GET /v2/charges/{id}</code> والإشعار الموقع بترويسة <code>hashstring</code></td></tr>
             <tr><td>الاسترجاع</td><td><code>POST /v2/refunds</code></td></tr>
-            <tr><td>سوقنا بلس، الدفعة الأولى</td><td><code>POST /v2/charges</code> مع <code>save_card: true</code> و <code>customer_initiated: true</code></td></tr>
+            <tr><td>سوقنا بلس، الدفعة الأولى</td><td><code>POST /v2/charges</code> مع <code>save_card: true</code> و <code>customer_initiated: true</code>. بدون وجهة، لأن رسوم الاشتراك لسوقنا وحدها.</td></tr>
             <tr><td>سوقنا بلس، التجديد</td><td><code>POST /v2/tokens</code> مع <code>saved_card</code> ثم <code>POST /v2/charges</code> مع <code>customer_initiated: false</code> و <code>payment_agreement.id</code></td></tr>
           </tbody>
         </table>
