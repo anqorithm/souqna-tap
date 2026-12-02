@@ -2,75 +2,141 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Souqna · Scoping plan</title>
-  <meta name="theme-color" content="#A3261F">
-  <link rel="icon" type="image/svg+xml" href="/static/brand/mark.svg">
+  <title>Souqna on Tap: scoping plan</title>
+  <!--
+    Source of the two PDFs next to this file.
+    To rebuild: open it in Chrome (add ?lang=ar for the Arabic one) and print to PDF, A4, background graphics on.
+  -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
-  <link rel="stylesheet" href="/static/souqna.css">
-  <script src="/static/site.js"></script>
+  <script>
+    if (new URLSearchParams(location.search).get("lang") === "ar") {
+      document.documentElement.lang = "ar";
+      document.documentElement.dir = "rtl";
+      document.title = "سوقنا على Tap: خطة العمل";
+    }
+  </script>
   <style>
+    @page {
+      size: A4;
+      margin: 14mm 15mm 16mm;
+      @bottom-center { content: counter(page) " / " counter(pages); font: 500 8.5pt "IBM Plex Sans", sans-serif; color: #6B6259; }
+    }
+
+    :root {
+      --red: #A3261F; --red-deep: #7F1B16; --amber: #C77F0A;
+      --green: #2A8C5F; --green-ink: #1B6245;
+      --ink: #1A1613; --ink-2: #4A433C; --ink-3: #6B6259;
+      --paper: #FAF7F2; --line: #DDD5C7;
+      --tint-saffron: #FDF5E1; --tint-green: #E7F3EC; --tint-red: #F8EAE7;
+      --sans: "IBM Plex Sans", "IBM Plex Sans Arabic", sans-serif;
+    }
+
+    html[lang="ar"] { --sans: "IBM Plex Sans Arabic", "IBM Plex Sans", sans-serif; }
     html[lang="ar"] .doc[lang="en"], html[lang="en"] .doc[lang="ar"] { display: none; }
-    .doc { max-width: 900px; margin-inline: auto; padding-block: 48px 0; }
-    .doc h1 { font-size: clamp(30px, 4vw, 42px); font-weight: 700; }
-    .doc .meta { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 12px; color: var(--ink-3); font-size: 14.5px; }
-    .doc .lead { margin-top: 18px; font-size: 18px; color: var(--ink-2); }
-    .doc section { margin-top: 52px; }
-    .doc h2 { display: flex; align-items: baseline; gap: 12px; font-size: 24px; font-weight: 700; }
-    .doc h2 span { color: var(--red); font-size: 15px; font-variant-numeric: tabular-nums; }
-    .doc h2 + p { margin-top: 8px; color: var(--ink-2); }
-    .doc table { width: 100%; margin-top: 18px; border-collapse: collapse; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; font-size: 15px; }
-    .doc th, .doc td { padding: 12px 14px; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
-    .doc th { color: var(--ink-3); font-size: 13px; font-weight: 500; }
-    .doc tr:last-child td { border-bottom: 0; }
-    .doc td.end, .doc th.end { text-align: end; white-space: nowrap; }
-    .doc td:first-child { font-weight: 500; }
-    .ans { display: inline-block; padding: 1px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: var(--ink); background: #fff;
+      font: 400 10.2pt/1.55 var(--sans);
+      -webkit-print-color-adjust: exact; print-color-adjust: exact;
+    }
+
+    html[lang="ar"] body { line-height: 1.75; }
+
+    /* On screen, show the plan as a sheet of paper. */
+    @media screen {
+      body { background: #E9E3D8; }
+      .sheet { width: 210mm; margin: 24px auto; padding: 14mm 15mm; background: #fff; box-shadow: 0 10px 30px rgba(26, 22, 19, 0.15); }
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    .num, code { direction: ltr; unicode-bidi: isolate; }
+    .num { font-variant-numeric: tabular-nums; }
+    code { font: 400 8.6pt "IBM Plex Mono", monospace; white-space: nowrap; }
+
+    .head { display: flex; align-items: center; justify-content: space-between; gap: 12pt; }
+    .brand { display: flex; align-items: center; gap: 9pt; }
+    .brand img { display: block; width: 30pt; height: 30pt; }
+    .brand-name { display: grid; gap: 3pt; }
+    .brand-ar { font: 700 20pt/0.95 "Aref Ruqaa", serif; }
+    .brand-en { font: 600 7pt/1 "IBM Plex Sans", sans-serif; letter-spacing: 0.32em; color: var(--ink-3); }
+    .head-meta { color: var(--ink-3); font-size: 9pt; text-align: end; line-height: 1.4; }
+    .sadu { display: flex; height: 7pt; margin-top: 9pt; overflow: hidden; background: var(--red); }
+    .sadu img { display: block; flex: none; width: auto; height: 100%; }
+
+    h1 { margin-top: 20pt; font-size: 24pt; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+    html[lang="ar"] h1 { letter-spacing: 0; line-height: 1.5; }
+    .meta { display: flex; flex-wrap: wrap; gap: 2pt 14pt; margin-top: 6pt; color: var(--ink-3); font-size: 9.4pt; }
+    .lead { margin-top: 10pt; color: var(--ink-2); font-size: 11.6pt; }
+
+    section { margin-top: 20pt; break-inside: avoid; }
+    h2 { display: flex; align-items: baseline; gap: 8pt; font-size: 14.5pt; font-weight: 700; line-height: 1.3; break-after: avoid; }
+    h2 span { color: var(--red); font-size: 10pt; font-variant-numeric: tabular-nums; }
+    h2 + p { margin-top: 4pt; color: var(--ink-2); break-after: avoid; }
+
+    table { width: 100%; margin-top: 9pt; border-collapse: collapse; font-size: 9.3pt; }
+    thead { display: table-header-group; }
+    tr { break-inside: avoid; }
+    th, td { padding: 6pt 8pt; border: 0.6pt solid var(--line); text-align: start; vertical-align: top; }
+    th { background: var(--paper); color: var(--ink-3); font-size: 8.4pt; font-weight: 500; }
+    td:first-child { font-weight: 500; }
+    td.end, th.end { text-align: end; white-space: nowrap; }
+
+    .ans { display: inline-block; padding: 0 7pt; border-radius: 99pt; font-size: 8.4pt; font-weight: 600; white-space: nowrap; }
     .ans.yes { background: var(--tint-green); color: var(--green-ink); }
     .ans.change { background: var(--tint-saffron); color: #7A4E00; }
     .ans.no { background: var(--tint-red); color: var(--red-deep); }
-    .doc ul, .doc ol { margin: 14px 0 0; padding-inline-start: 22px; }
-    .doc li + li { margin-top: 8px; }
-    .scope { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
-    .scope > div { padding: 20px 22px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
-    .scope h3 { font-size: 17px; font-weight: 700; }
+
+    ul, ol { margin: 8pt 0 0; padding-inline-start: 16pt; break-inside: avoid; }
+    li + li { margin-top: 3.5pt; }
+
+    .scope { display: grid; grid-template-columns: 1fr 1fr; gap: 10pt; margin-top: 9pt; }
+    .scope > div { padding: 11pt 13pt; border: 0.6pt solid var(--line); border-radius: 6pt; break-inside: avoid; }
+    .scope h3 { font-size: 10.6pt; font-weight: 700; }
+    .scope .in { border-top: 2.5pt solid var(--green); }
+    .scope .out { border-top: 2.5pt solid var(--red); }
     .scope .in h3 { color: var(--green-ink); }
     .scope .out h3 { color: var(--red-deep); }
-    .scope ul { margin-top: 10px; font-size: 15px; }
-    .flow { display: grid; grid-template-columns: 1fr auto 1fr auto 1.25fr; align-items: center; gap: 12px; margin-top: 20px; }
-    .box { padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); }
-    .box small { display: block; color: var(--ink-3); font-size: 13px; }
-    .box b { display: block; margin-top: 2px; font-size: 17px; }
-    .box .amt { margin-top: 6px; font-size: 22px; font-weight: 700; }
+    .scope ul { margin-top: 6pt; font-size: 9.5pt; }
+
+    .flow { display: grid; grid-template-columns: 1fr auto 1.15fr auto 1.35fr; align-items: center; gap: 8pt; margin-top: 10pt; break-inside: avoid; }
+    .box { padding: 9pt 11pt; border: 0.6pt solid var(--line); border-radius: 6pt; }
+    .box small { display: block; color: var(--ink-3); font-size: 8.4pt; }
+    .box b { display: block; margin-top: 1pt; font-size: 10.4pt; line-height: 1.35; }
+    .box .amt { margin-top: 3pt; font-size: 14pt; font-weight: 700; }
     .box.tap { background: var(--ink); border-color: var(--ink); color: #fff; }
     .box.tap small { color: #B9AFA2; }
-    .arrow { color: var(--ink-3); font-size: 22px; }
+    .arrow { color: var(--ink-3); font-size: 13pt; }
     html[dir="rtl"] .arrow { transform: scaleX(-1); }
-    .split-out { display: grid; gap: 10px; }
-    .split-out .box { border-inline-start: 4px solid var(--green); }
+    .split-out { display: grid; gap: 6pt; }
+    .split-out .box { border-inline-start: 3pt solid var(--green); }
     .split-out .box.souqna { border-inline-start-color: var(--red); }
-    .flow-note { margin-top: 14px; color: var(--ink-3); font-size: 14px; }
-    .callout { margin-top: 18px; padding: 16px 18px; background: var(--tint-saffron); border-inline-start: 3px solid var(--amber); }
-    .print { margin-top: 28px; }
-    @media (max-width: 760px) {
-      .scope, .flow { grid-template-columns: 1fr; }
-      .arrow, html[dir="rtl"] .arrow { transform: rotate(90deg); justify-self: center; }
-      .doc table { display: block; overflow-x: auto; }
-    }
-    @media print {
-      .site-header, .site-footer, .print { display: none; }
-      body { background: #fff; }
-      .doc { padding-top: 0; }
-      .doc section, table, .scope > div, .flow { break-inside: avoid; }
-    }
+    .small { margin-top: 7pt; color: var(--ink-3); font-size: 8.8pt; }
+
+    .callout { margin-top: 9pt; padding: 8pt 11pt; background: var(--tint-saffron); border-inline-start: 2.5pt solid var(--amber); break-inside: avoid; }
+    .page-break { break-before: page; margin-top: 0; }
   </style>
 </head>
 <body>
-  <div id="site-header" data-active="plan"></div>
+  <div class="sheet">
+    <header class="head">
+      <div class="brand">
+        <img src="../app/static/brand/mark.svg" alt="">
+        <span class="brand-name"><span class="brand-ar" lang="ar" dir="rtl">سوقنا</span><span class="brand-en" lang="en" dir="ltr">SOUQNA</span></span>
+      </div>
+      <div class="head-meta">souqnatab.duckdns.org<br>github.com/anqorithm/souqna-tap</div>
+    </header>
+    <div class="sadu" aria-hidden="true"></div>
+    <script>
+      // One <img> per repeat: a repeating CSS background is rasterised into a 600 KB bitmap in the PDF.
+      document.querySelector(".sadu").innerHTML = '<img src="../app/static/brand/sadu.svg" alt="">'.repeat(30);
+    </script>
 
-  <main class="wrap">
+    <!-- ============ English ============ -->
     <article class="doc" lang="en">
       <h1>Souqna on Tap: scoping plan</h1>
       <div class="meta"><span>Prepared by Abdullah Alqahtani</span><span>For Souqna and Tap's integration team</span><span>December 2026</span></div>
@@ -79,7 +145,7 @@
       <section>
         <h2><span>01</span>What the founder asked for, and our answer</h2>
         <table>
-          <thead><tr><th>Request</th><th>Answer</th><th>What we do</th></tr></thead>
+          <thead><tr><th style="width:25%">Request</th><th style="width:11%">Answer</th><th>What we do</th></tr></thead>
           <tbody>
             <tr><td>mada, Apple Pay, cards and Tabby</td><td><span class="ans yes">Yes</span></td><td>All four through one Tap integration. Apple Pay needs Souqna's domain verified. Tabby needs approval from Tabby through Tap and has a 10 SAR minimum.</td></tr>
             <tr><td>15% commission, 20% on catering</td><td><span class="ans yes">Yes</span></td><td>Souqna's server sets the rate per order from the dish category. One chef and one category per order.</td></tr>
@@ -93,7 +159,7 @@
         </table>
       </section>
 
-      <section>
+      <section class="page-break">
         <h2><span>02</span>Questions for the first call</h2>
         <p>The answers change the build or the timeline, so we ask them before anything else.</p>
         <ol>
@@ -139,7 +205,18 @@
       </section>
 
       <section>
-        <h2><span>04</span>How the money moves</h2>
+        <h2><span>04</span>Assumptions</h2>
+        <ul>
+          <li>Tap enables Marketplace on Souqna's account in week 1.</li>
+          <li>Fee rates in this plan are examples until the Tap agreement is signed.</li>
+          <li>One chef per order, so each order has exactly one destination.</li>
+          <li>The customer chooses the payment method before paying, so the fee is known when the split is set. If the card turns out different, Souqna reconciles the difference.</li>
+          <li>Refund policy, and who carries the fee on a refund, is Souqna's decision in week 1.</li>
+        </ul>
+      </section>
+
+      <section class="page-break">
+        <h2><span>05</span>How the money moves</h2>
         <p>A customer orders a 200 SAR kabsa and pays with mada.</p>
         <div class="flow">
           <div class="box"><small>Customer pays</small><b>One payment</b><div class="amt num">200.00</div></div>
@@ -151,7 +228,7 @@
             <div class="box souqna"><small>Souqna's wallet: 34.03, less Tap's fee 4.03</small><div class="amt num">30.00</div></div>
           </div>
         </div>
-        <p class="flow-note">Tap transfers each wallet to its owner's bank account on the payout schedule. Souqna keeps exactly 15%, and the chef carries the fee.</p>
+        <p class="small">Tap transfers each wallet to its owner's bank account on the payout schedule. Souqna keeps exactly 15%, and the chef carries the fee.</p>
         <table>
           <thead><tr><th>200 SAR order</th><th class="end">mada, daily dish</th><th class="end">Card, daily dish</th><th class="end">Card, catering</th></tr></thead>
           <tbody>
@@ -160,13 +237,28 @@
             <tr><td>Chef receives</td><td class="end num"><b>165.97</b></td><td class="end num"><b>162.52</b></td><td class="end num"><b>152.52</b></td></tr>
           </tbody>
         </table>
-        <p class="flow-note">Fees here are examples (mada 1.75%, cards 2.75% + 1 SAR). The real rates come from Souqna's Tap agreement. All amounts are calculated in halalas, so the three parts always add up to the total.</p>
+        <p class="small">Fees here are examples (mada 1.75%, cards 2.75% + 1 SAR). The real rates come from Souqna's Tap agreement. All amounts are calculated in halalas, so the three parts always add up to the total.</p>
       </section>
 
       <section>
-        <h2><span>05</span>The 6 weeks</h2>
+        <h2><span>06</span>Tap APIs for each part</h2>
         <table>
-          <thead><tr><th>Week</th><th>Souqna</th><th>Tap</th><th>Done when</th></tr></thead>
+          <thead><tr><th style="width:27%">Part</th><th>Tap API</th></tr></thead>
+          <tbody>
+            <tr><td>Chef onboarding</td><td><code>POST /v3/lead</code> for the chef, then <code>POST /v3/connect/account</code>, which returns the chef's destination id. Payouts stay off until Tap approves the KYC.</td></tr>
+            <tr><td>Order payment with split</td><td><code>POST /v2/charges</code> with <code>destinations.destination[0] = {id, amount, currency}</code></td></tr>
+            <tr><td>Confirm payment</td><td><code>GET /v2/charges/{id}</code>, and the webhook signed with the <code>hashstring</code> header</td></tr>
+            <tr><td>Refund</td><td><code>POST /v2/refunds</code></td></tr>
+            <tr><td>Souqna Plus, first payment</td><td><code>POST /v2/charges</code> with <code>save_card: true</code> and <code>customer_initiated: true</code></td></tr>
+            <tr><td>Souqna Plus, renewal</td><td><code>POST /v2/tokens</code> with <code>saved_card</code>, then <code>POST /v2/charges</code> with <code>customer_initiated: false</code> and <code>payment_agreement.id</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="page-break">
+        <h2><span>07</span>The 6 weeks</h2>
+        <table>
+          <thead><tr><th style="width:8%">Week</th><th style="width:33%">Souqna</th><th style="width:33%">Tap</th><th>Done when</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>Answer the call questions. Group chefs by document type. Collect IBANs.</td><td>Enable Marketplace, issue keys, confirm KYC rules for chefs without a CR, confirm payout schedule and Tabby.</td><td>Keys in hand and the KYC checklist agreed</td></tr>
             <tr><td>2</td><td>Build checkout, split and webhook on the sandbox. Start onboarding the first 100 chefs.</td><td>Review KYC as it arrives. Verify the Apple Pay domain.</td><td>A sandbox order splits correctly end to end</td></tr>
@@ -178,21 +270,9 @@
         </table>
         <p class="callout">The risk to the date is chef approval, not the code. That is why onboarding starts in week 2, alongside the build.</p>
       </section>
-
-      <section>
-        <h2><span>06</span>Assumptions</h2>
-        <ul>
-          <li>Tap enables Marketplace on Souqna's account in week 1.</li>
-          <li>Fee rates in this plan are examples until the Tap agreement is signed.</li>
-          <li>One chef per order, so each order has exactly one destination.</li>
-          <li>The customer chooses the payment method before paying, so the fee is known when the split is set. If the card turns out different, Souqna reconciles the difference.</li>
-          <li>Refund policy, and who carries the fee on a refund, is Souqna's decision in week 1.</li>
-        </ul>
-      </section>
-
-      <div class="print"><button class="btn" type="button" onclick="print()">Print or save as PDF</button></div>
     </article>
 
+    <!-- ============ العربية ============ -->
     <article class="doc" lang="ar">
       <h1>سوقنا على Tap: خطة العمل</h1>
       <div class="meta"><span>إعداد عبدالله القحطاني</span><span>لفريق سوقنا وفريق التكامل في Tap</span><span>ديسمبر 2026</span></div>
@@ -201,7 +281,7 @@
       <section>
         <h2><span>01</span>طلبات المؤسس وجوابنا عليها</h2>
         <table>
-          <thead><tr><th>الطلب</th><th>الجواب</th><th>ما سنفعله</th></tr></thead>
+          <thead><tr><th style="width:25%">الطلب</th><th style="width:11%">الجواب</th><th>ما سنفعله</th></tr></thead>
           <tbody>
             <tr><td>مدى و Apple Pay والبطاقات وتابي</td><td><span class="ans yes">نعم</span></td><td>الأربعة عبر تكامل واحد مع Tap. يحتاج Apple Pay توثيق نطاق سوقنا، وتابي يحتاج موافقة تابي عبر Tap وحده الأدنى 10 ريال.</td></tr>
             <tr><td>عمولة 15% و 20% على الضيافة</td><td><span class="ans yes">نعم</span></td><td>يحدد خادم سوقنا النسبة لكل طلب حسب نوع الطبق. كل طلب من شيف واحد وفئة واحدة.</td></tr>
@@ -215,7 +295,7 @@
         </table>
       </section>
 
-      <section>
+      <section class="page-break">
         <h2><span>02</span>أسئلة المكالمة الأولى</h2>
         <p>إجاباتها تغير البناء أو الجدول، لذلك نسألها قبل أي شيء.</p>
         <ol>
@@ -261,7 +341,18 @@
       </section>
 
       <section>
-        <h2><span>04</span>كيف يتحرك المال</h2>
+        <h2><span>04</span>الافتراضات</h2>
+        <ul>
+          <li>يفعل Tap خدمة Marketplace على حساب سوقنا في الأسبوع الأول.</li>
+          <li>نسب الرسوم في هذه الخطة أمثلة حتى توقيع الاتفاقية مع Tap.</li>
+          <li>كل طلب من شيف واحد، فلكل طلب وجهة واحدة فقط.</li>
+          <li>يختار العميل وسيلة الدفع قبل الدفع فتكون الرسوم معروفة عند التقسيم. إذا اختلفت البطاقة تسوي سوقنا الفرق.</li>
+          <li>سياسة الاسترجاع ومن يتحمل الرسوم فيه قرار سوقنا في الأسبوع الأول.</li>
+        </ul>
+      </section>
+
+      <section class="page-break">
+        <h2><span>05</span>كيف يتحرك المال</h2>
         <p>عميل يطلب كبسة بقيمة 200 ريال ويدفع بمدى.</p>
         <div class="flow">
           <div class="box"><small>يدفع العميل</small><b>دفعة واحدة</b><div class="amt num">200.00</div></div>
@@ -273,7 +364,7 @@
             <div class="box souqna"><small>محفظة سوقنا: 34.03 ناقص رسوم Tap 4.03</small><div class="amt num">30.00</div></div>
           </div>
         </div>
-        <p class="flow-note">يحول Tap رصيد كل محفظة إلى حساب صاحبها البنكي حسب جدول التحويل. تبقى لسوقنا 15% بالضبط، والشيف يتحمل الرسوم.</p>
+        <p class="small">يحول Tap رصيد كل محفظة إلى حساب صاحبها البنكي حسب جدول التحويل. تبقى لسوقنا 15% بالضبط، والشيف يتحمل الرسوم.</p>
         <table>
           <thead><tr><th>طلب بقيمة 200 ريال</th><th class="end">مدى، طبق يومي</th><th class="end">بطاقة، طبق يومي</th><th class="end">بطاقة، ضيافة</th></tr></thead>
           <tbody>
@@ -282,13 +373,28 @@
             <tr><td>يستلم الشيف</td><td class="end num"><b>165.97</b></td><td class="end num"><b>162.52</b></td><td class="end num"><b>152.52</b></td></tr>
           </tbody>
         </table>
-        <p class="flow-note">الرسوم هنا أمثلة (مدى 1.75%، البطاقات 2.75% + ريال). الأسعار الفعلية من اتفاقية سوقنا مع Tap. كل المبالغ تحسب بالهللة فيتطابق مجموع الأجزاء الثلاثة مع الإجمالي دائما.</p>
+        <p class="small">الرسوم هنا أمثلة (مدى 1.75%، البطاقات 2.75% + ريال). الأسعار الفعلية من اتفاقية سوقنا مع Tap. كل المبالغ تحسب بالهللة فيتطابق مجموع الأجزاء الثلاثة مع الإجمالي دائما.</p>
       </section>
 
       <section>
-        <h2><span>05</span>الأسابيع الستة</h2>
+        <h2><span>06</span>واجهات Tap لكل جزء</h2>
         <table>
-          <thead><tr><th>الأسبوع</th><th>سوقنا</th><th>Tap</th><th>ينتهي عندما</th></tr></thead>
+          <thead><tr><th style="width:27%">الجزء</th><th>واجهة Tap</th></tr></thead>
+          <tbody>
+            <tr><td>تسجيل الشيف</td><td><code>POST /v3/lead</code> للشيف ثم <code>POST /v3/connect/account</code> ويعيد معرف وجهة الشيف. تبقى التحويلات متوقفة حتى يعتمد Tap التحقق.</td></tr>
+            <tr><td>دفع الطلب مع التقسيم</td><td><code>POST /v2/charges</code> مع <code>destinations.destination[0] = {id, amount, currency}</code></td></tr>
+            <tr><td>تأكيد الدفع</td><td><code>GET /v2/charges/{id}</code> والإشعار الموقع بترويسة <code>hashstring</code></td></tr>
+            <tr><td>الاسترجاع</td><td><code>POST /v2/refunds</code></td></tr>
+            <tr><td>سوقنا بلس، الدفعة الأولى</td><td><code>POST /v2/charges</code> مع <code>save_card: true</code> و <code>customer_initiated: true</code></td></tr>
+            <tr><td>سوقنا بلس، التجديد</td><td><code>POST /v2/tokens</code> مع <code>saved_card</code> ثم <code>POST /v2/charges</code> مع <code>customer_initiated: false</code> و <code>payment_agreement.id</code></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="page-break">
+        <h2><span>07</span>الأسابيع الستة</h2>
+        <table>
+          <thead><tr><th style="width:9%">الأسبوع</th><th style="width:33%">سوقنا</th><th style="width:33%">Tap</th><th>ينتهي عندما</th></tr></thead>
           <tbody>
             <tr><td>1</td><td>الإجابة عن أسئلة المكالمة. تصنيف الطهاة حسب الوثائق. جمع أرقام الآيبان.</td><td>تفعيل Marketplace وإصدار المفاتيح وتأكيد شروط التحقق للطهاة بدون سجل وجدول التحويل وتابي.</td><td>المفاتيح جاهزة وقائمة التحقق متفق عليها</td></tr>
             <tr><td>2</td><td>بناء الدفع والتقسيم والإشعارات على بيئة الاختبار. بدء تسجيل أول 100 شيف.</td><td>مراجعة طلبات التحقق أولا بأول. توثيق نطاق Apple Pay.</td><td>طلب تجريبي ينقسم بشكل صحيح من البداية للنهاية</td></tr>
@@ -300,27 +406,7 @@
         </table>
         <p class="callout">الخطر على الموعد هو اعتماد الطهاة وليس البرمجة، لذلك يبدأ التسجيل في الأسبوع الثاني بالتوازي مع البناء.</p>
       </section>
-
-      <section>
-        <h2><span>06</span>الافتراضات</h2>
-        <ul>
-          <li>يفعل Tap خدمة Marketplace على حساب سوقنا في الأسبوع الأول.</li>
-          <li>نسب الرسوم في هذه الخطة أمثلة حتى توقيع الاتفاقية مع Tap.</li>
-          <li>كل طلب من شيف واحد، فلكل طلب وجهة واحدة فقط.</li>
-          <li>يختار العميل وسيلة الدفع قبل الدفع فتكون الرسوم معروفة عند التقسيم. إذا اختلفت البطاقة تسوي سوقنا الفرق.</li>
-          <li>سياسة الاسترجاع ومن يتحمل الرسوم فيه قرار سوقنا في الأسبوع الأول.</li>
-        </ul>
-      </section>
-
-      <div class="print"><button class="btn" type="button" onclick="print()">طباعة أو حفظ PDF</button></div>
     </article>
-  </main>
-
-  <div id="site-footer"></div>
-  <script>
-    const setTitle = () => { document.title = Souqna.lang === "ar" ? "سوقنا · خطة العمل" : "Souqna · Scoping plan"; };
-    setTitle();
-    document.addEventListener("souqna:lang", setTitle);
-  </script>
+  </div>
 </body>
 </html>

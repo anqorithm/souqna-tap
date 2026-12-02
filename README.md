@@ -9,7 +9,7 @@ A Saudi marketplace for home-cooked food. The customer pays once on Tap, and the
 
 This is my answer to Tap's scoping assignment. It has two parts:
 
-1. **[Scoping plan](https://souqnatab.duckdns.org/scoping)** (also in [SCOPING.md](SCOPING.md)): how I'd take Souqna's request from the first call to a plan both Souqna and Tap's integration team can act on. English and Arabic.
+1. **Scoping plan**, a 4-page PDF in [English](docs/Souqna-Scoping-Plan-EN.pdf) and [Arabic](docs/Souqna-Scoping-Plan-AR.pdf): how I'd take Souqna's request from the first call to a plan both Souqna and Tap's integration team can act on.
 2. **A working integration** on Tap's sandbox for one flow: a customer pays for a food order, and Tap splits the payment between Souqna and the chef.
 
 ## Try it
@@ -18,7 +18,6 @@ This is my answer to Tap's scoping assignment. It has two parts:
 |---|---|
 | [Store](https://souqnatab.duckdns.org) | Pick a dish and a payment method, see the split, pay on Tap |
 | [Orders](https://souqnatab.duckdns.org/console) | Every order, its split, and the exact JSON sent to and returned by Tap |
-| [Scoping plan](https://souqnatab.duckdns.org/scoping) | The plan for the founder and Tap's team |
 | [API reference](https://souqnatab.duckdns.org/scalar) · [Swagger UI](https://souqnatab.duckdns.org/docs) | The Souqna API |
 
 Pay with Tap's mada test card: `4464 0400 0000 0007`, expiry `01/39`, CVV `100`. The site switches between English and Arabic from the header.
@@ -94,10 +93,9 @@ app/
   tap.py         Tap client and webhook signature check
   catalog.py     dishes, chefs, payment methods and fee rates
   store.py       SQLite order store
-  static/        store, orders and plan pages, brand assets
+  static/        store and orders pages, brand assets
 tests/           split math, webhook signature, full checkout flow
-SCOPING.md       the scoping plan
-docs/            founder Q&A for the walkthrough, submission email
+docs/            the scoping plan (PDFs, printed from scoping-plan.html), founder Q&A, submission email
 ```
 
 ## Photo credits

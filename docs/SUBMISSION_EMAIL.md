@@ -10,7 +10,7 @@ Thanks for the assignment, I enjoyed this one. Here is my submission.
 
 Live site: https://souqnatab.duckdns.org
 
-- Scoping plan, in English and Arabic: https://souqnatab.duckdns.org/scoping
+- Scoping plan: attached as a PDF, in English and Arabic (also in the repo under docs/)
 - The integration: pick a dish at https://souqnatab.duckdns.org and pay with the mada test card (4464 0400 0000 0007, 01/39, CVV 100)
 - Every order with its split and the exact Tap payloads: https://souqnatab.duckdns.org/console
 - Code: https://github.com/anqorithm/souqna-tap

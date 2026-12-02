@@ -44,7 +44,7 @@ A customer pays once. Tap routes the chef's share to the chef's destination and 
 4. After payment, `GET /api/v1/orders/{order_id}/verify` reads the charge back from Tap.
 5. Tap posts the result to `POST /api/v1/webhooks/tap`, signed with a `hashstring` HMAC-SHA256 header that Souqna verifies.
 
-[Store](/) · [Orders](/console) · [Scoping plan](/scoping) · [Swagger UI](/docs)
+[Store](/) · [Orders](/console) · [Swagger UI](/docs)
 """
 
 TAGS_METADATA = [
@@ -104,10 +104,6 @@ def create_app(
     async def console_ui():
         return FileResponse(STATIC_DIR / "console.html")
 
-    @app.get("/scoping", include_in_schema=False)
-    async def scoping_doc_ui():
-        return FileResponse(STATIC_DIR / "scoping.html")
-
     @app.get("/scalar", include_in_schema=False)
     async def scalar_api_reference(request: Request):
         base_url = resolve_base_url(request)
@@ -166,7 +162,7 @@ def create_app(
   <body>
     <div class="bar">
       <a class="brand" href="/"><img src="/static/brand/mark.svg" width="34" height="34" alt="" /><b>سوقنا</b> API</a>
-      <a href="/">Store</a><a href="/console">Orders</a><a href="/scoping">Scoping plan</a><a href="/docs">Swagger UI</a>
+      <a href="/">Store</a><a href="/console">Orders</a><a href="/docs">Swagger UI</a>
     </div>
     <div class="sadu"></div>
     <script id="api-reference" data-url="/openapi.json" data-configuration='{scalar_cfg}'></script>

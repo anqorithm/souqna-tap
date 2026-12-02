@@ -14,7 +14,6 @@
     en: {
       store: "Menu",
       orders: "Orders",
-      plan: "Scoping plan",
       api: "API",
       swagger: "Swagger UI",
       source: "GitHub",
@@ -30,7 +29,6 @@
     ar: {
       store: "القائمة",
       orders: "الطلبات",
-      plan: "خطة العمل",
       api: "API",
       swagger: "Swagger UI",
       source: "GitHub",
@@ -62,7 +60,7 @@
     return (
       '<header class="site-header"><div class="wrap site-header-in">' +
       brand() +
-      `<nav class="site-nav" aria-label="Souqna">${link("/", "store")}${link("/console", "orders")}${link("/scoping", "plan")}${link("/scalar", "api")}</nav>` +
+      `<nav class="site-nav" aria-label="Souqna">${link("/", "store")}${link("/console", "orders")}${link("/scalar", "api")}</nav>` +
       `<button class="lang-btn" type="button" data-lang-toggle lang="${lang === "ar" ? "en" : "ar"}">${t.switchTo}</button>` +
       '</div><div class="sadu" aria-hidden="true"></div></header>'
     );
@@ -74,7 +72,7 @@
       '<footer class="site-footer"><div class="sadu" aria-hidden="true"></div><div class="wrap site-footer-in"><div>' +
       brand() +
       `<p>${t.about}</p><div class="footer-pay" aria-label="${t.payWith}"><img class="tap-logo" src="/static/brand/tap.svg" alt="Tap">${payLogos()}</div></div>` +
-      `<nav aria-label="${t.shop}"><b>${t.shop}</b><a href="/">${t.store}</a><a href="/console">${t.orders}</a><a href="/scoping">${t.plan}</a></nav>` +
+      `<nav aria-label="${t.shop}"><b>${t.shop}</b><a href="/">${t.store}</a><a href="/console">${t.orders}</a></nav>` +
       `<nav aria-label="${t.build}"><b>${t.build}</b><a href="/scalar">${t.api}</a><a href="/docs">${t.swagger}</a>` +
       `<a href="https://github.com/anqorithm/souqna-tap" rel="noopener">${t.source}</a>` +
       `<a href="https://github.com/anqorithm/souqna-tap#photo-credits" rel="noopener">${t.credits}</a></nav>` +
